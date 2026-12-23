@@ -156,11 +156,11 @@ window.SHELF = {
         },
         {
           title: '引導式教學',
-          desc: '分數乘除、小數除法、體積與大單位、比率百分率',
+          desc: '題庫每一課都有自己的教學：分數乘除、小數除法、體積與大單位、比率百分率',
           href: 'lesson/index.html?subject=math',
           icon: 'assets/icon-mathscience-20261104.png',
           carriesSetup: true,
-          grades: { '5-2': '4 個單元・康軒版' },
+          grades: { '5-2': '10 個單元・康軒版' },
           tag: '教學',
         },
         {

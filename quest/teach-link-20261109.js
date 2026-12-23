@@ -76,13 +76,27 @@
       ],
     },
 
+    /* 五下數學：題庫一課 = 教學一個單元（2026-12-23 改版）。
+       舊版四個單元囫儇蓋十課，現在每一課都有自己的教學單元。 */
     '數學|5|下': {
-      '分數的乘法與除法': [{ label: '分數的乘法與除法', home: 'L', unit: 'k5b-math-frac' }],
-      '小數的除法': [{ label: '小數的除法', home: 'L', unit: 'k5b-math-decdiv' }],
-      '體積與生活中的大單位': [
-        { label: '體積與大單位（含堆積木）', home: 'L', unit: 'k5b-math-volume' },
+      '分數的乘法與除法': [
+        { label: '分數的乘法', home: 'L', unit: 'k5b-math-frac-mul' },
+        { label: '分數的除法', home: 'L', unit: 'k5b-math-frac-div' },
+        { label: '分數乘除的應用', home: 'L', unit: 'k5b-math-frac-app' },
       ],
-      '比率與百分率': [{ label: '比率與百分率', home: 'L', unit: 'k5b-math-percent' }],
+      '小數的除法': [
+        { label: '小數除以整數', home: 'L', unit: 'k5b-math-dec-int' },
+        { label: '小數除以小數', home: 'L', unit: 'k5b-math-dec-dec' },
+      ],
+      '體積與生活中的大單位': [
+        { label: '長方體與正方體的體積（含堆積木）', home: 'L', unit: 'k5b-math-vol-box' },
+        { label: '體積與容積的單位換算', home: 'L', unit: 'k5b-math-vol-unit' },
+        { label: '生活中的大單位', home: 'L', unit: 'k5b-math-bigunit' },
+      ],
+      '比率與百分率': [
+        { label: '比率', home: 'L', unit: 'k5b-math-ratio' },
+        { label: '百分率', home: 'L', unit: 'k5b-math-pct' },
+      ],
     },
 
     '自然|5|上': {
