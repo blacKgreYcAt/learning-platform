@@ -1,0 +1,116 @@
+/* 學霸星球 — 畫面登記表（2026-12-23）
+ *
+ * 全站每一個「可以去的地方」都登記在這裡，一個地方一格。
+ * 殼只認這張表，不認資料夾結構 —— 之後某一格從 embed 換成 native，
+ * 改這一行就好，其他地方都不用動。
+ *
+ *   id      路由用的名字，#/app/<id>
+ *   title   頂欄要顯示的名稱
+ *   icon    書架卡片用的圖
+ *   kind    'embed' = 現階段還是原來那一頁，包在殼裡面
+ *           'native' = 已經改寫成殼裡的 view
+ *   url     kind 為 embed 時要載入的頁面
+ *   setup   true = 要把年級／學期／版本帶進去
+ *   note    為什麼還是 embed、什麼時候換掉。寫給之後的自己看。
+ */
+'use strict';
+
+(function () {
+
+  window.REGISTRY = {
+
+    /* ── 現役的五年級路線（階段 2 改成 native）────────────── */
+    quest: {
+      title: '課程闖關站', icon: 'assets/icon-compass-20261106.png',
+      kind: 'embed', url: 'quest/index.html', setup: true,
+      note: '自己就是個 view 切換的 app，移植成 native 是機械式的工作，排階段 2。',
+    },
+    lesson: {
+      title: '引導式教學', icon: 'assets/icon-mathscience-20261104.png',
+      kind: 'embed', url: 'lesson/index.html', setup: true,
+      note: '要連引擎一起搬，排階段 2～3。',
+    },
+    mindmap: {
+      title: '心智圖牆', icon: 'assets/icon-compass-20261106.png',
+      kind: 'embed', url: 'mindmap/index.html', setup: true,
+      note: '階段 2。',
+    },
+    parent: {
+      title: '家長檢視', icon: 'assets/icon-compass-20261106.png',
+      kind: 'embed', url: 'parent-20261110.html',
+      note: '階段 2。',
+    },
+    mathquest: {
+      title: '星際數學探險', icon: 'assets/icon-mathscience-20261104.png',
+      kind: 'embed', url: 'math-science-app/index.html', setup: true,
+      note: '階段 3 它的七個五上單元會併進引導式教學，然後這一格就刪掉。',
+    },
+
+    /* ── 手寫的單檔 app：有原始碼，階段 5 移植成 native ───── */
+    chinese: {
+      title: '語文閣樓', icon: 'assets/icon-chinese-20261104.png',
+      kind: 'embed', url: 'chinese-language-app/index.html', setup: true,
+      note: '1414 行手寫單檔，可移植。階段 5。',
+    },
+    science: {
+      title: '自然科綜合版', icon: 'assets/icon-natural-20261104.png',
+      kind: 'embed', url: 'natural-science-app/index.html', setup: true,
+      note: '2778 行，全站最大的一支。階段 5。',
+    },
+    social: {
+      title: '社會科探險', icon: 'assets/icon-social-20261104.png',
+      kind: 'embed', url: 'social-studies-app/index.html', setup: true,
+      note: '1097 行。階段 5。',
+    },
+    energy: {
+      title: '能源電力廠', icon: 'assets/icon-energy-20261104.png',
+      kind: 'embed', url: 'energy-lab-app/index.html',
+      note: '1265 行，書架上掛在 5-1／5-2，是現役的。階段 5。',
+    },
+    schulte: {
+      title: '舒爾特方格', icon: 'assets/icon-schulte-20261104.png',
+      kind: 'embed', url: 'schulte-grid-app/index.html',
+      note: '862 行，計時遊戲。自己存 schulte_*_best，階段 5 併進統一紀錄。',
+    },
+
+    /* ── 編譯過的 bundle：repo 裡沒有原始碼，也沒有 sourcemap ──
+       這三個沒辦法「移植」，只能整個重做。排在最後，而且要先評估值不值得。 */
+    classics: {
+      title: '經典大作戰', icon: 'assets/icon-classics-20261104.png',
+      kind: 'embed', url: 'classics-splat-app/index.html',
+      note: '925KB bundle，內容是論語＋世說新語全文逐字注音。' +
+            '要原生化得先把資料從 runtime 撈出來。成本最高。',
+    },
+    english: {
+      title: '英文千詞營', icon: 'assets/icon-english-20261104.png',
+      kind: 'embed', url: 'english-app/index.html',
+      note: '165KB bundle，Fry 1000 字分年級主題。三個裡面最小，重做最划算。',
+    },
+    mathlogic: {
+      title: '數感邏輯', icon: 'assets/icon-mathlogic-20261104.png',
+      kind: 'embed', url: 'math-logic-app/index.html',
+      note: '535KB bundle，六個互動模組（24點、四則、九九、19x19、因數、分配律）。' +
+            '橫向時會跳「請將手機直式擺放」擋住整面 —— 2026-12-23 量過，' +
+            '那是它本來就有的行為，不是包進殼裡才有的；手機直式下六個模組都正常。' +
+            '所以在電腦上點進去是看不到東西的，重做時把這個鎖拿掉。',
+    },
+  };
+
+  /* 書架登記的是真實路徑，殼走的是路由。這張表把前者翻成後者，
+     首頁才不用兩邊各維護一份連結。 */
+  var BY_PATH = {};
+  Object.keys(window.REGISTRY).forEach(function (id) {
+    var u = window.REGISTRY[id].url;
+    if (u) BY_PATH[u.split('?')[0]] = id;
+  });
+
+  window.REGISTRY_LOOKUP = function (href) {
+    if (!href) return null;
+    var clean = String(href).split('?')[0].split('#')[0].replace(/^\.\//, '');
+    if (BY_PATH[clean]) return BY_PATH[clean];
+    /* 書架寫的是資料夾（例如 'energy-lab-app/'），補上 index.html 再找一次。 */
+    var withIndex = clean.replace(/\/$/, '/index.html');
+    return BY_PATH[withIndex] || null;
+  };
+
+})();

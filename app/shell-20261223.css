@@ -1,0 +1,142 @@
+/* 學霸星球 — 外殼樣式（2026-12-23）
+ *
+ * 只管殼：頂欄、畫面容器、嵌入框。
+ * 顏色一律用 splat-core-20261104.css 定好的變數，這裡不自己訂色票 ——
+ * 階段 4 要把 25 支 CSS 收斂成一套 token，新加的東西不能再開新色。
+ */
+
+/* ── 版面骨架 ──────────────────────────────────── */
+body {
+  margin: 0;
+  background: var(--ink-bg);
+  color: var(--ink-text);
+  /* 頂欄固定，內容往下讓開。iOS 加到主畫面時上面還有狀態列，
+     所以用 safe-area 再補一段，不然標題會被瀏海吃掉。 */
+  padding-top: calc(52px + env(safe-area-inset-top, 0px));
+}
+
+/* ── 頂欄 ──────────────────────────────────────── */
+.shell-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  background: color-mix(in srgb, var(--ink-bg) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink-cyan) 22%, transparent);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.shell-bar-in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 14px;
+}
+
+.shell-back {
+  flex: 0 0 auto;
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--ink-cyan) 34%, transparent);
+  background: transparent;
+  color: var(--ink-text);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.shell-back:hover { background: color-mix(in srgb, var(--ink-cyan) 14%, transparent); }
+.shell-back[hidden] { display: none; }
+
+.shell-brand {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-text);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: .02em;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+.shell-brand em { font-style: normal; color: var(--ink-cyan); }
+
+.shell-mark {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: url('../assets/mascot-main-head-20261104.png') center/cover no-repeat,
+              var(--ink-bg2);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink-cyan) 50%, transparent);
+}
+
+/* 目前在哪一個畫面。手機太窄就先犧牲它，品牌和年級比較重要。 */
+.shell-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-dim);
+  font-size: .9rem;
+}
+.shell-title::before { content: '／'; margin: 0 8px 0 2px; opacity: .5; }
+.shell-title:empty { display: none; }
+
+.shell-spacer { flex: 1 1 auto; }
+
+.shell-chip {
+  flex: 0 0 auto;
+  border: 1px solid color-mix(in srgb, var(--ink-cyan) 40%, transparent);
+  background: color-mix(in srgb, var(--ink-cyan) 12%, transparent);
+  color: var(--ink-text);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.shell-chip:hover { background: color-mix(in srgb, var(--ink-cyan) 22%, transparent); }
+.shell-chip--ghost {
+  border-color: color-mix(in srgb, var(--ink-dim) 40%, transparent);
+  background: transparent;
+  color: var(--ink-dim);
+}
+
+/* ── 畫面容器 ──────────────────────────────────── */
+.shell-host { display: block; }
+
+/* 首頁本來就有自己的 .wrap 寬度，這裡只補邊距 */
+.home {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 22px 14px 60px;
+}
+
+/* ── 嵌入框 ────────────────────────────────────── */
+/* 還沒原生化的畫面：整頁塞滿頂欄以下，不要有第二條捲軸。 */
+.embed { display: block; }
+.shell-frame {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 52px - env(safe-area-inset-top, 0px));
+  height: calc(100dvh - 52px - env(safe-area-inset-top, 0px));
+  border: 0;
+  background: var(--ink-bg);
+}
+
+/* ── 手機 ──────────────────────────────────────── */
+@media (max-width: 560px) {
+  .shell-bar-in { gap: 8px; padding: 0 10px; }
+  /* 窄螢幕先收掉畫面名稱：返回鍵和年級比「我在哪一頁」重要，
+     而且嵌進來的頁面自己通常還會再寫一次標題。 */
+  .shell-title { display: none; }
+  .shell-brand { font-size: .94rem; }
+  .shell-chip { padding: 6px 10px; font-size: .78rem; }
+  .home { padding: 16px 12px 48px; }
+}
