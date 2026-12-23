@@ -10,9 +10,6 @@ body {
   margin: 0;
   background: var(--ink-bg);
   color: var(--ink-text);
-  /* 頂欄固定，內容往下讓開。iOS 加到主畫面時上面還有狀態列，
-     所以用 safe-area 再補一段，不然標題會被瀏海吃掉。 */
-  padding-top: calc(52px + env(safe-area-inset-top, 0px));
 }
 
 /* ── 頂欄 ──────────────────────────────────────── */
@@ -109,7 +106,23 @@ body {
 }
 
 /* ── 畫面容器 ──────────────────────────────────── */
-.shell-host { display: block; }
+/* 頂欄是 fixed，所以內容要往下讓開 52px。iOS 加到主畫面時上面還有狀態列，
+   所以用 safe-area 再補一段，不然標題會被瀏海吃掉。
+
+   這一段本來寫在 body 上，但闖關站和心智圖自己也有 body { padding }
+   （它們本來是獨立頁面），載在後面就把它蓋掉，標題被頂欄壓掉 30px。
+   改放 .shell-host —— 那是殼自己的類名，沒有別的世代會踩到。 */
+.shell-host {
+  display: block;
+  padding-top: calc(52px + env(safe-area-inset-top, 0px));
+}
+
+/* 內層的 .topbar 不跟著黏。splat-hub-shelf 把 .topbar 設成 sticky; top:0
+   （舊首頁的寫法），全域載进來之後闖關站和心智圖裡那一條也跟著黏，
+   結果跟殼的 fixed 頂欄疊在一起。要黏的是殼自己那條。 */
+.shell-host .topbar {
+  position: static;
+}
 
 /* 首頁本來就有自己的 .wrap 寬度，這裡只補邊距 */
 .home {

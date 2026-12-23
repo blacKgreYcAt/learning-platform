@@ -55,6 +55,8 @@
 <link rel="stylesheet" href="splat-apps-20261104.css"            data-view="quest"  media="not all">
 <link rel="stylesheet" href="quest/quest-20261223.css"           data-view="quest"  media="not all">
 <link rel="stylesheet" href="quest/teach-link-20261109.css"      data-view="quest"  media="not all">
+<link rel="stylesheet" href="mindmap/mindmap-20261109.css"       data-view="mindmap" media="not all">
+<link rel="stylesheet" href="parent-20261223.css"                data-view="parent"  media="not all">
 </head>
 <body>
 
@@ -119,6 +121,14 @@
 <script src="quest/review-20261110.js"></script>
 <script src="app/view-quest-20261223.js"></script>
 
+<!-- 心智圖牆與家長檢視：主程式只定義 init，真正啟動在 view 裡。
+     家長檢視要的題庫和教材上面都載過了，不用再載一次。 -->
+<script src="mindmap/data-20261109.js"></script>
+<script src="mindmap/mindmap-core-20261223.js"></script>
+<script src="app/view-mindmap-20261223.js"></script>
+<script src="parent-core-20261223.js"></script>
+<script src="app/view-parent-20261223.js"></script>
+
 
 
 <script>
@@ -140,6 +150,14 @@
   /* 闖關站：原生。內部還是自己切畫面（它本來就沒用 location），
      所以這一層只有一條路由。內部分層要不要也變成網址，等它穩了再說。 */
   window.Router.on('/quest', window.Views.quest);
+
+  /* 心智圖：兩層各有路由。閱讀器是蓋在圖牆上面的疊層，
+     不算一層 —— 按上一頁應該退回圖牆，不是關掉閱讀器。 */
+  window.Router.on('/mindmap',      window.Views.mindmap);
+  window.Router.on('/mindmap/:set', window.Views.mindmap);
+
+  /* 家長檢視：就一頁 */
+  window.Router.on('/parent', window.Views.parent);
 
   /* 其他那些還是 embed 的，一格一條路由。
      之後哪一格改成 native，就像上面 lesson 那樣自己接一行，別處不用動。 */

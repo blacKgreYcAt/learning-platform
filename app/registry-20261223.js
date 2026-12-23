@@ -43,13 +43,17 @@
     },
     mindmap: {
       title: '心智圖牆', icon: 'assets/icon-compass-20261106.png',
-      kind: 'embed', url: 'mindmap/index.html', setup: true,
-      note: '階段 2。',
+      kind: 'native',
+      note: '2026-12-23 改成原生。兩層各有路由：#/mindmap、#/mindmap/science。' +
+            '主程式沒重寫，是 mindmap/mindmap-core-20261223.js 的 MINDMAP_INIT()。' +
+            '圖檔路徑靠 base:\'mindmap/\' 補回來，圖檔本身一個位元組都沒動。',
     },
     parent: {
       title: '家長檢視', icon: 'assets/icon-compass-20261106.png',
-      kind: 'embed', url: 'parent-20261110.html',
-      note: '階段 2。',
+      kind: 'native',
+      note: '2026-12-23 改成原生。主程式沒重寫，是 parent-core-20261223.js 的 ' +
+            'PARENT_INIT()，它只認 #report 這一個 id。殼裡的五上數學會看到合併後的 ' +
+            '13 個單元（跟教學頁一致），單獨開 parent-20261110.html 是 10 個。',
     },
     mathquest: {
       title: '星際數學探險', icon: 'assets/icon-mathscience-20261104.png',
