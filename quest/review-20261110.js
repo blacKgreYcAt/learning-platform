@@ -31,7 +31,7 @@
 
 'use strict';
 
-(function () {
+window.QUEST_REVIEW_INIT = function () {
 
   var Q = window.QUEST;
   if (!Q) { console.warn('[review] 找不到 window.QUEST，複習排程沒有啟用'); return; }
@@ -516,4 +516,4 @@
     });
   }
 
-})();
+};

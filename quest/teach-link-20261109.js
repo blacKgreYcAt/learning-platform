@@ -22,7 +22,7 @@
 
 'use strict';
 
-(function () {
+window.QUEST_TEACHLINK_INIT = function () {
   if (!window.QUEST) return;
 
   /* 教學有兩個家：
@@ -36,6 +36,16 @@
   function hrefOf(t) {
     var s = window.QUEST.DB.setup;
     var term = s.term === '上' ? 1 : 2;
+
+    /* 跑在殼裡的時候（整站單一 app）就出路由，不要出檔案路徑 ——
+       出路徑會把整個 app 打掉，改成載入另一頁。
+       用 window.Router 在不在判斷：quest/index.html 單獨開的時候沒有它。 */
+    if (window.Router && window.Views && window.Views.lesson) {
+      /* 教學的路由是 #/lesson/<科目>/<單元>，但這裡只知道單元 id。
+         教學那邊允許只給單元（會自己找是哪一科），所以用 query 形式。 */
+      return '#/lesson?unit=' + encodeURIComponent(t.unit);
+    }
+
     if (t.home === 'M') {
       return '../math-science-app/?grade=' + s.grade + '-' + term + '&unit=' + t.unit;
     }
@@ -200,4 +210,4 @@
      decorate 自己會跳過插過的，重複觸發不會長出兩條。 */
   new MutationObserver(decorate).observe(view, { childList: true });
   decorate();
-})();
+};

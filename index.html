@@ -50,6 +50,9 @@
 <link rel="stylesheet" href="engine/g5-teacher-20261106.css"     data-view="lesson" media="not all">
 <link rel="stylesheet" href="lesson/lesson-shell-20261109.css"   data-view="lesson" media="not all">
 <link rel="stylesheet" href="lesson/lesson-5b-20261109.css"      data-view="lesson" media="not all">
+<link rel="stylesheet" href="splat-apps-20261104.css"            data-view="quest"  media="not all">
+<link rel="stylesheet" href="quest/quest-20261223.css"           data-view="quest"  media="not all">
+<link rel="stylesheet" href="quest/teach-link-20261109.css"      data-view="quest"  media="not all">
 </head>
 <body>
 
@@ -96,6 +99,25 @@
 <script src="lesson/data/math-5a-merge-20261223.js"></script>
 <script src="app/view-lesson-20261223.js"></script>
 
+<!-- 闖關站：題庫 → 測驗卷 → 主程式 → 兩個外掛。
+     主程式和外掛都只定義 init 函式，真正啟動在 view-quest 裡（要等畫面進 DOM）。 -->
+<script src="quest/data/science-5a-kang-20261105.js"></script>
+<script src="quest/data/social-5a-kang-20261105.js"></script>
+<script src="quest/data/math-5a-kang-20261106.js"></script>
+<script src="quest/data/chinese-5a-any-20261106.js"></script>
+<script src="quest/data/science-5b-kang-20261109.js"></script>
+<script src="quest/data/social-5b-kang-20261109.js"></script>
+<script src="quest/data/chinese-5b-20261110.js"></script>
+<script src="quest/data/math-5b-kang-20261110.js"></script>
+<script src="quest/data/science-4b-any-20261105.js"></script>
+<script src="quest/data/social-4b-any-20261105.js"></script>
+<script src="quest/exam-20261106.js"></script>
+<script src="quest/quest-core-20261223.js"></script>
+<script src="quest/teach-link-20261109.js"></script>
+<script src="quest/review-20261110.js"></script>
+<script src="app/view-quest-20261223.js"></script>
+
+
 
 <script>
 'use strict';
@@ -112,6 +134,10 @@
   window.Router.on('/lesson',                   window.Views.lesson);
   window.Router.on('/lesson/:subject',          window.Views.lesson);
   window.Router.on('/lesson/:subject/:unit',    window.Views.lesson);
+
+  /* 闖關站：原生。內部還是自己切畫面（它本來就沒用 location），
+     所以這一層只有一條路由。內部分層要不要也變成網址，等它穩了再說。 */
+  window.Router.on('/quest', window.Views.quest);
 
   /* 其他那些還是 embed 的，一格一條路由。
      之後哪一格改成 native，就像上面 lesson 那樣自己接一行，別處不用動。 */

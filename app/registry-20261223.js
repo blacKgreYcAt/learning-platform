@@ -22,8 +22,10 @@
     /* ── 現役的五年級路線（階段 2 改成 native）────────────── */
     quest: {
       title: '課程闖關站', icon: 'assets/icon-compass-20261106.png',
-      kind: 'embed', url: 'quest/index.html', setup: true,
-      note: '自己就是個 view 切換的 app，移植成 native 是機械式的工作，排階段 2。',
+      kind: 'native',
+      note: '2026-12-23 改成原生。主程式沒有重寫 —— 408 行 inline script ' +
+            '抽成 quest/quest-core-20261223.js，包成 QUEST_INIT()，殼把同名的 id ' +
+            '準備好再叫它。內部還是自己切畫面，所以只有 #/quest 一條路由。',
     },
     lesson: {
       title: '引導式教學', icon: 'assets/icon-mathscience-20261104.png',
