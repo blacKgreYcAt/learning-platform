@@ -27,8 +27,17 @@
     },
     lesson: {
       title: '引導式教學', icon: 'assets/icon-mathscience-20261104.png',
-      kind: 'embed', url: 'lesson/index.html', setup: true,
-      note: '要連引擎一起搬，排階段 2～3。',
+      kind: 'native',
+      note: '2026-12-23 改成原生。三層各有自己的路由：' +
+            '#/lesson、#/lesson/math、#/lesson/math/<單元 id>。' +
+            '舊的 lesson/index.html 暫時留著 —— 闖關站還是 embed，' +
+            '它裡面的「先看教學」連的是那一頁。闖關站原生化之後就可以刪。',
+    },
+    'tutor-report': {
+      title: '問老師紀錄',
+      kind: 'embed', url: 'math-science-app/g5-tutor-report-20260808.html',
+      note: '家長用的「問老師」使用紀錄。之前沒有登記在表上，' +
+            '只能從教學頁中間的一個小連結進去。',
     },
     mindmap: {
       title: '心智圖牆', icon: 'assets/icon-compass-20261106.png',
