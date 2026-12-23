@@ -52,25 +52,27 @@
    * 這是一張對照表，本來就會長大 —— 之後補了哪一科哪一個學期，就在這裡加一格。
    */
   var TEACH = {
+    /* 2026-12-23：五上數學的教學全部收進 lesson/ 了（原本七個在星際數學探險），
+       所以 home 從 'M' 改成 'L'。單元 id 沒改，讀到一半的進度接得回來。 */
     '數學|5|上': {
       '因數與倍數': [
-        { label: '倍數與因數', home: 'M', unit: 'g5-u02-factors' },
-        { label: '公因數與公倍數', home: 'M', unit: 'g5-u04-common' },
+        { label: '倍數與因數', home: 'L', unit: 'g5-u02-factors' },
+        { label: '公因數與公倍數', home: 'L', unit: 'g5-u04-common' },
       ],
       '分數的加減': [
-        { label: '擴分、約分與異分母加減', home: 'M', unit: 'g5-u07-fractions' },
+        { label: '擴分、約分與異分母加減', home: 'L', unit: 'g5-u07-fractions' },
       ],
       '整數的四則運算與小數乘法': [
-        { label: '四則運算的順序與併式', home: 'M', unit: 'g5-u06-operations' },
+        { label: '四則運算的順序與併式', home: 'L', unit: 'g5-u06-operations' },
         { label: '小數乘法', home: 'L', unit: 'k5a-decimal-multiply' },
       ],
       '多邊形與面積': [
-        { label: '角、三角形與四邊形', home: 'M', unit: 'g5-u03-plane' },
-        { label: '面積公式是怎麼來的', home: 'M', unit: 'g5-u08-area' },
+        { label: '角、三角形與四邊形', home: 'L', unit: 'g5-u03-plane' },
+        { label: '面積公式是怎麼來的', home: 'L', unit: 'g5-u08-area' },
       ],
       '容積、容量與線對稱': [
         // 立體形體不等於容積，但是容積的先備觀念，標籤要講清楚是哪一個。
-        { label: '立體形體（容積的先備觀念）', home: 'M', unit: 'g5-u05-solids' },
+        { label: '立體形體（容積的先備觀念）', home: 'L', unit: 'g5-u05-solids' },
         { label: '容積與容量', home: 'L', unit: 'k5a-volume' },
         { label: '線對稱', home: 'L', unit: 'k5a-symmetry' },
       ],

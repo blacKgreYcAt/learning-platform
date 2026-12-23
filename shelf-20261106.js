@@ -142,25 +142,18 @@ window.SHELF = {
           icon: 'assets/icon-mathscience-20261104.png',
           // 課本版本要寫在格子裡，不要寫 note —— note 只有 grades:'any' 的項目讀得到。
           // 翰林兩個字不能省：兒子用的是康軒，點進去看到翰林的單元順序要先有心理準備。
-          grades: { '4-2': '含時間換算', '5-1': '10 個單元・翰林版順序，康軒同觀念' },
-          tag: '教學',
-        },
-        {
-          title: '康軒補充三課',
-          desc: '小數乘法、容積與容量、線對稱 —— 星際數學探險沒教到的那三塊',
-          href: 'lesson/index.html?subject=math',
-          icon: 'assets/icon-mathscience-20261104.png',
-          carriesSetup: true,
-          grades: { '5-1': '3 個單元・康軒版' },
+          // 2026-12-23：五上那十個單元已經收進「引導式教學」了，這裡不再挂 5-1。
+          // 這一格暂時留著是因為四下的時間換算還在這個 app 裡（index-g4b）。
+          grades: { '4-2': '含時間換算' },
           tag: '教學',
         },
         {
           title: '引導式教學',
-          desc: '題庫每一課都有自己的教學：分數乘除、小數除法、體積與大單位、比率百分率',
+          desc: '題庫每一課都有自己的教學。五上十三個單元照康軒課本順序，五下十個。',
           href: 'lesson/index.html?subject=math',
           icon: 'assets/icon-mathscience-20261104.png',
           carriesSetup: true,
-          grades: { '5-2': '10 個單元・康軒版' },
+          grades: { '5-1': '13 個單元・康軒版', '5-2': '10 個單元・康軒版' },
           tag: '教學',
         },
         {
