@@ -1,3 +1,5 @@
+/* 色票搬到 app/tokens-20261223.css（全站唯一一份）。
+   這一頁載不到變數的話，是 HTML 漏了那一行 <link>。 */
 /* ═══════════════════════════════════════════════════════════
    全站墨水街頭風 — 共用核心（2026-11-04）
 
@@ -17,82 +19,9 @@
    數學 App 另有自己的 g5-splat-theme-20261104.css，處理它專屬的教學元件。
    ═══════════════════════════════════════════════════════════ */
 
-:root {
-  /* 色票取自角色實圖（V3 主角），不是另外配的 */
-  --ink-cyan:   #16D0F0;   /* 主墨：頭髮、鞋子 */
-  --ink-orange: #FF7A1A;   /* 對墨：噴槍上的墨漬 */
-  --ink-navy:   #4C8FD6;   /* 帽子藍（提亮過，深色底才看得見）*/
-  --ink-teal:   #6AB2B5;   /* 斗篷青灰 */
-  --ink-lime:   #A9D636;   /* 上衣黃綠 */
-  --ink-gold:   #FFB03A;   /* 帽徽金 */
-  --ink-red:    #FF3355;   /* 錯誤。刻意跟橘拉開，兩者常同時出現 */
-  --ink-black:  #0A1216;
-  --ink-bg:     #0B1418;
-  --ink-bg2:    #122028;
-  --ink-text:   #E9F6FA;
-  --ink-dim:    #8FA8B2;
-
-  /* ── 以下把各 App 原有的變數名稱全部對應過來 ──
-     名稱來自：首頁、能源、自然、社會、舒爾特。
-     某個 App 沒用到的變數留著也無害。 */
-
-  /* 底色與文字（自然／社會／舒爾特／能源 共用這組命名） */
-  --bg:        var(--ink-bg);
-  --bg2:       var(--ink-bg2);
-  --text:      var(--ink-text);
-  --dim:       var(--ink-dim);
-
-  /* 首頁自己的一組 */
-  --bg-dark:   var(--ink-bg);
-  --bg-card:   var(--ink-bg2);
-  --bg-card2:  #0F2420;
-  --text-main: var(--ink-text);
-  --text-dim:  var(--ink-dim);
-  --neon-cyan:   var(--ink-cyan);
-  --neon-pink:   var(--ink-orange);
-  --neon-purple: var(--ink-navy);
-  --neon-green:  var(--ink-lime);
-  --neon-gold:   var(--ink-gold);
-
-  /* 能源實驗室／舒爾特的額外色 */
-  --cyan:   var(--ink-cyan);
-  --yellow: var(--ink-gold);
-  --gold:   var(--ink-gold);
-  --orange: var(--ink-orange);
-  --green:  var(--ink-lime);
-  --accent: var(--ink-lime);
-  --red:    var(--ink-red);
-  --purple: var(--ink-navy);
-  --blue:   var(--ink-navy);
-
-  --ink-outline: 3px;
-  --ink-shadow:  5px 5px 0 rgba(255, 122, 26, .30);
-  --ink-shadow-cyan: 5px 5px 0 rgba(22, 208, 240, .26);
-}
-
 /* ── 底色與網點 ─────────────────────────────────── */
-body {
-  background:
-    radial-gradient(760px 520px at 12% -6%,  rgba(22,208,240,.13) 0%, transparent 62%),
-    radial-gradient(680px 560px at 96% 4%,   rgba(255,122,26,.11)  0%, transparent 58%),
-    radial-gradient(900px 700px at 50% 108%, rgba(76,143,214,.16)  0%, transparent 60%),
-    linear-gradient(170deg, #0B1418 0%, #0E1C22 52%, #0A1216 100%) !important;
-  background-attachment: fixed !important;
-  color: var(--ink-text);
-}
-
 /* 網點。position:fixed + pointer-events:none，不影響任何觸控判定。
    z-index 用 0，壓在內容下面。 */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: radial-gradient(circle, rgba(22,208,240,.09) 1px, transparent 1.2px);
-  background-size: 9px 9px;
-}
-
 /* 星空畫布跟街頭墨水風格衝突（一個是外太空，一個是都市塗鴉），
    改用上面的網點。首頁和國語 App 各有一張。 */
 canvas#stars-canvas,

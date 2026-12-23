@@ -1,3 +1,5 @@
+/* 色票搬到 app/tokens-20261223.css（全站唯一一份）。
+   這一頁載不到變數的話，是 HTML 漏了那一行 <link>。 */
 /* ═══════════════════════════════════════════════════════════
    墨水街頭風主題層（2026-11-04）
 
@@ -5,7 +7,8 @@
    載入順序必須是 基礎樣式 → 本檔。拿掉本檔的 <link> 就完全回到原樣。
 
    只改外觀，不改版面結構與互動邏輯：
-   - 顏色全部透過覆寫 :root 變數達成，所以 19 個互動元件自動跟著換色，
+   - 顏色全部走變數，所以 19 個互動元件自動跟著換色，
+     （2026-12-23：變數本身搬到 app/tokens-20261223.css，這一支只剩元件改皮）
      不需要逐一改 class。
    - 圓角變小、描邊變粗、陰影改成不模糊的位移色塊（網版印刷的錯位感）。
    - 潑墨造型一律用內嵌 SVG，不另外載圖，避免多幾十個 request。
@@ -20,63 +23,16 @@
      傾斜只套在純按鈕／卡片上（.unit .grade-btn .term-btn .quiz-option …）。
    ═══════════════════════════════════════════════════════════ */
 
-:root {
-  /* 取自角色實圖的色票（V3 主角）。
-     橘 #F7682E 來自噴槍上的墨漬，青 #13CCEC 來自頭髮與鞋子，
-     兩者是角色身上原本就存在的對立色，不是另外配的。 */
-  --ink-cyan:   #16D0F0;   /* 主墨 */
-  --ink-orange: #FF7A1A;   /* 對墨 */
-  --ink-navy:   #3A709D;   /* 帽子深藍 */
-  --ink-teal:   #6AB2B5;   /* 斗篷青灰 */
-  --ink-lime:   #BBCE5A;   /* 上衣黃綠 */
-  --ink-gold:   #F6AA43;   /* 帽徽金 */
-  --ink-skin:   #F9B79A;
-  --ink-black:  #0A1216;   /* 描邊用的近黑，帶一點青 */
-
-  /* 覆寫基礎樣式的變數 → 全站自動換色 */
-  --bg-deep:  #0B1418;
-  --bg-mid:   #122028;
-  --bg-card:  rgba(17, 32, 39, 0.86);
-  --line:     rgba(22, 208, 240, 0.26);
-  --text:     #E9F6FA;
-  --text-dim: #8FA8B2;
-
-  --cyan:   var(--ink-cyan);
-  --violet: #4C8FD6;        /* 原本的紫改成帽子藍系，跟角色同一個世界 */
-  --pink:   var(--ink-orange);
-  --green:  #A9D636;
-  --amber:  #FFB03A;
-  --red:    #FF3355;        /* 刻意跟 --pink 的橘拉開，數字方格裡兩者會同時出現 */
-
-  --radius: 8px;            /* 墨水風的角要利，不要圓潤 */
-  --outline: 3px;
-  --shadow-ink: 5px 5px 0 rgba(255, 122, 26, 0.30);
-  --shadow-ink-cyan: 5px 5px 0 rgba(22, 208, 240, 0.26);
-}
-
 /* ── 底：深色 + 墨漬 + 網點 ──────────────────────── */
-body {
-  background:
-    radial-gradient(760px 520px at 12% -6%,  rgba(22,208,240,.13) 0%, transparent 62%),
-    radial-gradient(680px 560px at 96% 4%,   rgba(255,122,26,.11)  0%, transparent 58%),
-    radial-gradient(900px 700px at 50% 108%, rgba(58,112,157,.16)  0%, transparent 60%),
-    linear-gradient(170deg, #0B1418 0%, #0E1C22 52%, #0A1216 100%);
-  background-attachment: fixed;
-  font-weight: 500;
-}
-
 /* 網點疊在最底層。position fixed + pointer-events:none，
    不影響任何觸控判定。 */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: radial-gradient(circle, rgba(22,208,240,.09) 1px, transparent 1.2px);
-  background-size: 9px 9px;
+.wrap {
+  position: relative;
+  z-index: 1;
+  /* 本來寫在 body 上。色票搬走之後它不能跟著變全域，
+     不然首頁跟闖關站的字重會跟著變粗。 */
+  font-weight: 500;
 }
-.wrap { position: relative; z-index: 1; }
 
 /* ── 標題：粗、擠、歪 ───────────────────────────── */
 .hero h1 {

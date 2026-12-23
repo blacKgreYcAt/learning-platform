@@ -1,0 +1,122 @@
+/* 學霸星球 — 全站唯一的色票與底圖（2026-12-23）
+ *
+ * 在這之前，同一組墨水色被寫了三遍：
+ *   splat-core-20261104.css        首頁與八個舊 app（2026-11）
+ *   engine/g5-splat-theme-…css     引擎的改色補丁（2026-11）
+ *   quest/quest-20261223.css       闖關站自己又抄一次
+ * 再加上 engine/g5-styles-20260807.css 那組更早的科幻色（#0a0e27 深藍、
+ * #38e8ff 亮青、#b48cff 紫），被上面的補丁蓋掉。
+ * 64 個變數裡有 21 個同名不同值 —— 改一個顏色要改三個地方，還會漏。
+ *
+ * 現在只有這個檔定變數。衝突的處理方式：
+ *
+ *  ・--ink-gold / --ink-lime / --ink-navy  三個在 splat-core 和 g5-splat-theme
+ *    差了一點（#FFB03A/#F6AA43、#A9D636/#BBCE5A、#4C8FD6/#3A709D）。
+ *    一律取 splat-core 的 —— 那是照角色實圖取的那一版，首頁和所有圖示都是
+ *    配著它做的。引擎頁面的金、黃綠、藍會非常微幅地偏一點。
+ *
+ *  ・--bg-card 首頁是實色 #122028，引擎是半透明 rgba(17,32,39,.86)。
+ *    兩個都是刻意的（引擎的卡片要透出底下的網點）。所以不合併：
+ *    --bg-card 留給首頁，引擎改用 --card-glass。
+ *
+ *  ・--accent 首頁是黃綠、闖關站是青。也不合併：
+ *    --accent 留黃綠（自然科和社會科的 inline style 共用了 26 處），
+ *    闖關站的 CSS 改成直接寫 --ink-cyan。
+ *
+ * 還沒收的：每個 app 的「元件」CSS（.card .btn .quiz 這類通用類名）
+ * 跨三個世代重複定義，所以殼還是用 Shell.useStyles() 一個畫面一組。
+ * 那要連引擎吐出來的類名一起改，是另一件事。
+ */
+
+:root {
+  /* ── 墨水色票：取自角色實圖（V3 主角），不是另外配的 ── */
+  --ink-cyan:   #16D0F0;   /* 主墨：頭髮、鞋子 */
+  --ink-orange: #FF7A1A;   /* 對墨：噴槍上的墨漬 */
+  --ink-navy:   #4C8FD6;   /* 帽子藍（提亮過，深色底才看得見）*/
+  --ink-teal:   #6AB2B5;   /* 斗篷青灰 */
+  --ink-lime:   #A9D636;   /* 上衣黃綠 */
+  --ink-gold:   #FFB03A;   /* 帽徽金 */
+  --ink-red:    #FF3355;   /* 錯誤。刻意跟橘拉開，兩者常同時出現 */
+  --ink-skin:   #F9B79A;   /* 膚色，吉祥物插圖用 */
+  --ink-black:  #0A1216;   /* 描邊用的近黑，帶一點青 */
+  --ink-bg:     #0B1418;
+  --ink-bg2:    #122028;
+  --ink-text:   #E9F6FA;
+  --ink-dim:    #8FA8B2;
+
+  --ink-outline: 3px;
+  --ink-shadow:      5px 5px 0 rgba(255, 122, 26, .30);
+  --ink-shadow-cyan: 5px 5px 0 rgba(22, 208, 240, .26);
+
+  /* ── 首頁與八個舊 app 的既有名稱，全部對應過來 ──
+     名稱來自：首頁、能源、自然、社會、舒爾特。沒用到的留著也無害。 */
+  --bg:        var(--ink-bg);
+  --bg2:       var(--ink-bg2);
+  --text:      var(--ink-text);
+  --dim:       var(--ink-dim);
+
+  --bg-dark:   var(--ink-bg);
+  --bg-card:   var(--ink-bg2);
+  --bg-card2:  #0F2420;
+  --text-main: var(--ink-text);
+  --text-dim:  var(--ink-dim);
+
+  --neon-cyan:   var(--ink-cyan);
+  --neon-pink:   var(--ink-orange);
+  --neon-purple: var(--ink-navy);
+  --neon-green:  var(--ink-lime);
+  --neon-gold:   var(--ink-gold);
+
+  --cyan:   var(--ink-cyan);
+  --yellow: var(--ink-gold);
+  --gold:   var(--ink-gold);
+  --orange: var(--ink-orange);
+  --green:  var(--ink-lime);
+  --accent: var(--ink-lime);
+  --red:    var(--ink-red);
+  --purple: var(--ink-navy);
+  --blue:   var(--ink-navy);
+  --good:   var(--ink-lime);   /* 答對。闖關站的測驗卷和複習排程是用 JS 注入樣式，會讀這兩個 */
+  --bad:    var(--ink-red);    /* 答錯 */
+  --accent-rgb: 169, 214, 54;  /* 就是 --accent 的 rgb。自然科引用它很久了卻沒人定過，
+                                  那些 hover 底色一直是壞的，順手補上 */
+
+  /* ── 引擎（引導式教學）用的名稱 ──
+     值就是 g5-splat-theme 現在實際生效的那些，只是改用上面的墨水色表達。 */
+  --bg-deep:    var(--ink-bg);
+  --bg-mid:     var(--ink-bg2);
+  --card-glass: rgba(17, 32, 39, 0.86);   /* 卡片要透出底下的網點，所以不用 --bg-card */
+  --line:       rgba(22, 208, 240, 0.26);
+  --violet:     var(--ink-navy);          /* 原本是紫，改成帽子藍系，跟角色同一個世界 */
+  --pink:       var(--ink-orange);
+  --amber:      var(--ink-gold);
+  --radius:     8px;                      /* 墨水風的角要利，不要圓潤 */
+  --outline:    3px;
+  --shadow-ink:      var(--ink-shadow);
+  --shadow-ink-cyan: var(--ink-shadow-cyan);
+  --tap-min:    56px;                     /* 觸控目標下限 */
+}
+
+/* ── 底圖 ──
+   splat-core 和 g5-splat-theme 本來各寫了一份，差別只在 --ink-navy 那一點
+   和 g5-splat-theme 多的 font-weight:500。合成這一份。 */
+body {
+  background:
+    radial-gradient(760px 520px at 12% -6%, rgba(22,208,240,.13) 0%, transparent 62%),
+    radial-gradient(680px 560px at 96%  4%, rgba(255,122,26,.11) 0%, transparent 58%),
+    radial-gradient(900px 700px at 50% 108%, rgba(76,143,214,.16) 0%, transparent 60%),
+    linear-gradient(170deg, #0B1418 0%, #0E1C22 52%, #0A1216 100%) !important;
+  background-attachment: fixed !important;
+  color: var(--ink-text);
+}
+
+/* 半色調網點。position:fixed，捲動時不跟著動。 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(22,208,240,.09) 1px, transparent 1.2px);
+  background-size: 9px 9px;
+}

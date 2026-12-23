@@ -1,3 +1,5 @@
+/* 色票搬到 app/tokens-20261223.css（全站唯一一份）。
+   這一頁載不到變數的話，是 HTML 漏了那一行 <link>。 */
   /* ═══════════════════════════════════════════
      iPad 優先的深色設計
      - 底色不用純黑：純黑配白字對比過強，長時間看更累。
@@ -7,23 +9,6 @@
        但字太小會讓他們湊近螢幕，反而傷眼。
      - 所有可點擊目標最小 56px（Apple 建議 44，兒童手指控制較差，再放大）
      ═══════════════════════════════════════════ */
-
-  :root {
-    --bg-deep:    #0a0e27;
-    --bg-mid:     #131a3a;
-    --bg-card:    rgba(18, 26, 58, 0.72);
-    --line:       rgba(120, 160, 255, 0.18);
-    --text:       #e8e8ff;
-    --text-dim:   #a8b4d8;
-    --cyan:       #38e8ff;
-    --violet:     #b48cff;
-    --pink:       #ff6bcb;
-    --green:      #4ade80;
-    --amber:      #fbbf24;
-    --red:        #ff7a7a;
-    --tap-min:    56px;
-    --radius:     18px;
-  }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -67,7 +52,7 @@
 
   /* ── 卡片 ───────────────────────────── */
   .card {
-    background: var(--bg-card);
+    background: var(--card-glass);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     padding: 26px;
