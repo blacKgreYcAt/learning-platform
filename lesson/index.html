@@ -18,10 +18,12 @@
     lesson/index.html      ← 這支，只有流程和畫面
     lesson/data/*.js       ← 一科一個學期一個檔，裡面是完整的互動教學單元
 
-  引擎完全沿用 math-science-app/g5-lesson-engine-20260807.js，樣式也沿用它那三支 CSS，
+  引擎完全沿用 engine/g5-lesson-engine-20260807.js，樣式也沿用那三支 CSS，
   一行都沒有複製 —— 那支引擎寫得很好，問題從來不是引擎，是它上面那層選單。
 
-  math-science-app/ 原封不動，四下和五上翰林數學還在原本的位置照常運作。
+  2026-12-23：引擎和共用樣式從 math-science-app/ 搬到 engine/。
+  搬的理由：它本來就不是「星際數學探險的東西」，是全站共用的。
+  放在那個資料夾裡，會讓那個 app 永遠退不了休。
 -->
 
 <!--
@@ -40,9 +42,9 @@
 <!-- black 而不是 black-translucent：translucent 會讓內容鑽到狀態列底下，
      這個網站的頁首沒有留安全區間距，會疊在一起。 -->
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="../math-science-app/g5-styles-20260807.css">
-<link rel="stylesheet" href="../math-science-app/g5-splat-theme-20261104.css">
-<link rel="stylesheet" href="../math-science-app/g5-teacher-20261106.css">
+<link rel="stylesheet" href="../engine/g5-styles-20260807.css">
+<link rel="stylesheet" href="../engine/g5-splat-theme-20261104.css">
+<link rel="stylesheet" href="../engine/g5-teacher-20261106.css">
 <link rel="stylesheet" href="lesson-shell-20261109.css">
 <link rel="stylesheet" href="lesson-5b-20261109.css">
 <link rel="stylesheet" href="../splat-typescale-20261109.css">
@@ -88,10 +90,10 @@
 <!-- 練習紀錄：引擎會在這裡登記「這一次讀了幾段、花了多久」。
      拿掉這一行，引擎裡的三個呼叫會自動變成 no-op。 -->
 <script src="../practice-log-20261110.js"></script>
-<script src="../math-science-app/g5-lesson-engine-20260807.js"></script>
+<script src="../engine/g5-lesson-engine-20260807.js"></script>
 <!-- 這一支在 G5 上補幾個引擎沒有的元件（鏡射、堆積木、時間軸…），引擎本身沒有動 -->
-<script src="g5-widgets-20261109.js"></script>
-<script src="g5-widgets-5b-20261109.js"></script>
+<script src="../engine/g5-widgets-20261109.js"></script>
+<script src="../engine/g5-widgets-5b-20261109.js"></script>
 
 <!-- 教學內容：一科一個學期一個檔。加新的只要在這裡加一行。 -->
 <script src="data/math-5a-kang-20261109.js"></script>
