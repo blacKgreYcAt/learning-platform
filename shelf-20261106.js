@@ -54,6 +54,14 @@ window.SHELF = {
           tag: '教學',
         },
         {
+          title: '因果鏈',
+          desc: '不是背結論，是一步一步推：為什麼夏天白天長、為什麼鐵船會浮',
+          href: '#/chain',
+          icon: 'assets/icon-natural-20261104.png',
+          grades: { '5-1': '9 條・康軒版', '5-2': '8 條・康軒版' },
+          tag: '遊戲',
+        },
+        {
           title: '自然科綜合版',
           desc: '推力拉力、電路、導體、節能，動手操作的關卡',
           href: 'natural-science-app/?grade={grade}',
