@@ -14,8 +14,11 @@
 const fs = require('fs'), vm = require('vm');
 const ORIGIN = 'https://x.test';
 /* 版本號從 SW 檔案讀，不要寫死 —— 不然每次改版測試就假性失敗 */
-const CACHE_NAME = fs.readFileSync('sw-20261224.js', 'utf8')
-  .match(/var CACHE = '([^']+)'/)[1];
+const SW_SRC = fs.readFileSync('sw-20261224.js', 'utf8');
+const CACHE_NAME = SW_SRC.match(/var CACHE = '([^']+)'/)[1];
+/* 預快取筆數也從檔案推，不要寫死 —— 每加一個資源測試就會假性失敗 */
+const PRECACHE_N = SW_SRC.match(/var PRECACHE = \[\n([\s\S]*?)\n\];/)[1]
+  .split('\n').filter(l => l.trim()).length;
 
 /* ── 假的 Cache / CacheStorage ───────────────────── */
 class FakeCache {
@@ -105,8 +108,9 @@ function t(name, cond, info) {
     try { await Promise.all(e._waits); } catch (err) { threw = true; }
     t('install 不會因為單一檔案失敗就整個掛掉', !threw);
     const box = [...C.boxes.values()][0];
-    t('抓得到的都進快取了（110 筆裡少掉 404 那一支）', box.size === 109, box.size);
-    t('每一筆都去抓過', tried === 110, tried);
+    t('抓得到的都進快取了（' + PRECACHE_N + ' 筆裡少掉 404 那一支）',
+      box.size === PRECACHE_N - 1, box.size);
+    t('每一筆都去抓過', tried === PRECACHE_N, tried);
     t('404 那支沒被存進去', ![...box.keys()].some(k => k.includes('splat-core')));
     t('外殼 /index.html 有進快取', [...box.keys()].some(k => k.endsWith('/index.html')));
   }

@@ -1,0 +1,87 @@
+/* 手寫計算區（2026-12-24）
+   色票全部取自 app/tokens-20261223.css，這裡不定義任何變數。 */
+
+.hw { margin: .9rem 0 .2rem; }
+
+/* 收合用的那一條。預設收起來，有上次寫的就自動打開。 */
+.hw-toggle {
+  font: inherit; font-size: .88rem; font-weight: 800;
+  cursor: pointer; width: 100%; text-align: left;
+  padding: .6rem .9rem; min-height: 44px;
+  border-radius: 10px;
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, .03);
+  border: 2px dashed rgba(255, 255, 255, .16);
+}
+.hw-toggle:hover { color: var(--text); border-color: rgba(255, 255, 255, .3); }
+
+.hw-body { display: none; }
+.hw.is-open .hw-body { display: block; }
+.hw.is-open .hw-toggle {
+  border-style: solid; border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+  color: var(--text); border-color: rgba(255, 255, 255, .22); border-bottom: none;
+}
+
+/* 畫布。格線是用漸層畫的，不另外放圖 ——
+   直式對位用得到，太明顯又會跟筆跡搶眼睛，所以壓得很淡。 */
+.hw-canvas {
+  /* 高度由 JS 按寬度算（padHFor），這裡只是還沒跑到時的預設值。
+     不要在 media query 裡改高度 —— inline style 會蓋掉，那條規則會變死碼。 */
+  display: block; width: 100%; height: 240px;
+  border: 2px solid rgba(255, 255, 255, .22); border-top: none;
+  background-color: rgba(8, 18, 22, .55);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .055) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px;
+  /* 不加這一行，手指在畫布上畫會變成捲動整頁 */
+  touch-action: none;
+  cursor: crosshair;
+}
+.hw-canvas.is-eraser { cursor: cell; }
+
+.hw-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem;
+  padding: .5rem .55rem;
+  border: 2px solid rgba(255, 255, 255, .22); border-top: none;
+  border-radius: 0 0 10px 10px;
+  background: rgba(255, 255, 255, .03);
+}
+.hw-tool {
+  font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer;
+  padding: .4rem .7rem; min-height: 36px;
+  border-radius: 8px;
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, .04);
+  border: 2px solid rgba(255, 255, 255, .14);
+}
+.hw-tool:hover { color: var(--text); }
+.hw-tool.is-on {
+  color: var(--text);
+  border-color: var(--ink-cyan);
+  background: rgba(22, 208, 240, .16);
+}
+.hw-danger:hover { color: var(--ink-red); border-color: var(--ink-red); }
+
+.hw-hint {
+  flex: 1 1 100%;
+  font-size: .72rem; line-height: 1.5; color: var(--text-dim); opacity: .75;
+}
+
+/* 手指可按的地方都做到 44px。工具列那幾顆本來就不是密集排列，
+   36px 加上 gap 已經分得開，但手機上還是拉到 44。 */
+@media (pointer: coarse) {
+  .hw-tool { min-height: 44px; padding: .5rem .9rem; font-size: .86rem; }
+}
+
+/* 家長檢視裡的唯讀筆跡 */
+.hw-view {
+  display: block; width: 100%;
+  border: 2px solid rgba(255, 255, 255, .16); border-radius: 10px;
+  background-color: rgba(8, 18, 22, .55);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px;
+  margin-top: .6rem;
+}

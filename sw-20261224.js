@@ -19,7 +19,7 @@
  * 想要立刻生效就把下面的 CACHE 版本號往上加，舊快取會整個砍掉重來。
  */
 
-var CACHE = 'xueba-20261224-2';   /* ← 改版時把尾巴的數字加一 */
+var CACHE = 'xueba-20261224-3';   /* ← 改版時把尾巴的數字加一 */
 var PREFIX = 'xueba-';
 
 /* 開機就會用到的東西，裝好的時候先全部抓下來。
@@ -58,6 +58,7 @@ var PRECACHE = [
   '/lesson/data/math-5b-kang-20261223.js',
   '/lesson/data/math-5a-merge-20261223.js',
   '/app/view-lesson-20261223.js',
+  '/handwrite-20261224.js',
   '/quest/data/science-5a-kang-20261105.js',
   '/quest/data/social-5a-kang-20261105.js',
   '/quest/data/math-5a-kang-20261106.js',
@@ -83,6 +84,7 @@ var PRECACHE = [
   '/splat-hub-shelf-20261106.css',
   '/splat-typescale-20261109.css',
   '/app/shell-20261223.css',
+  '/handwrite-20261224.css',
   '/engine/g5-styles-20260807.css',
   '/engine/g5-splat-theme-20261104.css',
   '/engine/g5-teacher-20261106.css',

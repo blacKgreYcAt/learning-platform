@@ -259,6 +259,21 @@ window.QUEST_INIT = function () {
     renderQ();
   }
 
+  /* 手寫計算區：一次只掛一個，換題先拆掉舊的，不然 canvas 會越疊越多 */
+  var hw = null;
+  function mountHandwrite(questionText) {
+    if (hw) { hw.destroy(); hw = null; }
+    if (!window.Handwrite) return;
+    /* 只有數學需要寫算式。國語社會自然寫了也沒用，徒增畫面。 */
+    if (!run || !run.b || run.b.subject !== '數學') return;
+    var quiz = view.querySelector('.quiz');
+    var after = view.querySelector('#after');
+    if (!quiz) return;
+    var slot = document.createElement('div');
+    if (after) quiz.insertBefore(slot, after); else quiz.appendChild(slot);
+    hw = window.Handwrite({ mount: slot, key: window.Handwrite.keyFor(questionText) });
+  }
+
   function renderQ() {
     var it = run.items[run.i], n = run.items.length;
     view.innerHTML =
@@ -270,6 +285,7 @@ window.QUEST_INIT = function () {
     view.querySelectorAll('.opt').forEach(function (el) {
       el.addEventListener('click', function () { answer(+el.dataset.i); }, { once: true });
     });
+    mountHandwrite(it.q.q);
     top();
   }
 

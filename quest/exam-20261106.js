@@ -159,6 +159,8 @@ window.QUEST_EXAM_INIT = function () {
     return run.items.filter(function (it) { return it.picked !== null; }).length;
   }
 
+  var hw = null;      /* 手寫計算區，一次只掛一個 */
+
   function renderQ() {
     var it = run.items[run.i];
     Q.backBtn.hidden = false;
@@ -198,6 +200,19 @@ window.QUEST_EXAM_INIT = function () {
     '</div>';
 
     Q.view.innerHTML = html;
+
+    /* 手寫計算區：接在選項後面、題號方格前面。只有數學掛。
+       用題目文字當 key，所以跟闖關寫的是同一頁。 */
+    if (hw) { hw.destroy(); hw = null; }
+    if (window.Handwrite && run.b.subject === '數學') {
+      var quizEl = Q.view.querySelector('.quiz');
+      var mapEl = Q.view.querySelector('.exam-map');
+      if (quizEl && mapEl) {
+        var slot = document.createElement('div');
+        quizEl.insertBefore(slot, mapEl);
+        hw = window.Handwrite({ mount: slot, key: window.Handwrite.keyFor(it.q.q) });
+      }
+    }
 
     Q.view.querySelectorAll('[data-pick]').forEach(function (el) {
       el.addEventListener('click', function () {

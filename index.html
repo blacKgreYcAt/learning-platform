@@ -42,6 +42,9 @@
 <link rel="stylesheet" href="splat-hub-shelf-20261106.css">
 <link rel="stylesheet" href="splat-typescale-20261109.css">
 <link rel="stylesheet" href="app/shell-20261223.css">
+<!-- 手寫計算區。類名都有 .hw- 前綴，不會跟三代元件樣式撞，所以是全域載入，
+     不用進 Shell.useStyles() 那一套。 -->
+<link rel="stylesheet" href="handwrite-20261224.css">
 
 <!-- 畫面專用樣式。media="not all" 代表先下載、不套用，
      進到那個畫面由 Shell.useStyles() 翻成 all。
@@ -105,6 +108,7 @@
 
 <!-- 闖關站：題庫 → 測驗卷 → 主程式 → 兩個外掛。
      主程式和外掛都只定義 init 函式，真正啟動在 view-quest 裡（要等畫面進 DOM）。 -->
+<script src="handwrite-20261224.js"></script>
 <script src="quest/data/science-5a-kang-20261105.js"></script>
 <script src="quest/data/social-5a-kang-20261105.js"></script>
 <script src="quest/data/math-5a-kang-20261106.js"></script>
