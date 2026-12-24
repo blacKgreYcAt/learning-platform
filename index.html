@@ -182,5 +182,21 @@
   window.Shell.boot();
 })();
 </script>
+
+<!-- 離線可用。註冊失敗不影響任何功能，所以 catch 掉就算了，
+     而且不用 skipWaiting —— 有新版就等下次開 app 才換，
+     免得用到一半資源新舊混在一起。 -->
+<script>
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  var ok = location.protocol === 'https:' ||
+           location.hostname === 'localhost' ||
+           location.hostname === '127.0.0.1';
+  if (!ok) return;
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw-20261224.js').catch(function () {});
+  });
+})();
+</script>
 </body>
 </html>

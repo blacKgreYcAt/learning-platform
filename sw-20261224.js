@@ -1,0 +1,224 @@
+/* 學霸星球 — Service Worker（2026-12-24）
+ *
+ * 做什麼：讓整站可以離線使用，而且第二次之後用開的都是秒開。
+ *
+ * 快取策略分兩種：
+ *
+ *   1. HTML 文件（含被內嵌的舊 app 頁面）→ 網路優先
+ *      有網路時永遠拿最新的，沒網路才用快取。
+ *      因為 index.html 是 hash 路由，任何 #/xxx 都是同一份文件，
+ *      所以離線時從快取撈 /index.html 出來就能走任何路由。
+ *
+ *   2. 其他資源（JS / CSS / 圖片 / 字型）→ 先給快取，背景更新
+ *      馬上從快取回應（所以秒開），同時背景去抓新的存起來，
+ *      下次開就是新的。離線時背景那一趟失敗，不影響畫面。
+ *
+ * 為什麼敢這樣做：這個專案的檔名都帶日期（quest-core-20261223.js），
+ * 同一個檔名就是同一份內容。少數就地改的對照表檔（shelf、registry、
+ * teach-link、index.html）靠「背景更新」補上，最多慢一輪。
+ * 想要立刻生效就把下面的 CACHE 版本號往上加，舊快取會整個砍掉重來。
+ */
+
+var CACHE = 'xueba-20261224-1';   /* ← 改版時把尾巴的數字加一 */
+var PREFIX = 'xueba-';
+
+/* 開機就會用到的東西，裝好的時候先全部抓下來。
+ * 這份清單從 index.html 產生；漏掉的檔案不會壞掉，
+ * 只是改成第一次用到時才快取。 */
+var PRECACHE = [
+  '/',
+  '/index.html',
+  '/study-setup-20261106.js',
+  '/practice-log-20261110.js',
+  '/shelf-20261106.js',
+  '/app/router-20261223.js',
+  '/app/registry-20261223.js',
+  '/app/shell-20261223.js',
+  '/app/views-20261223.js',
+  '/engine/g5-lesson-engine-20260807.js',
+  '/engine/g5-widgets-20261109.js',
+  '/engine/g5-widgets-5b-20261109.js',
+  '/math-science-app/g5-unit01-linechart-20260807.js',
+  '/math-science-app/g5-unit02-factors-20260807.js',
+  '/math-science-app/g5-unit03-plane-20260808.js',
+  '/math-science-app/g5-unit04-common-20260807.js',
+  '/math-science-app/g5-unit05-solids-20260808.js',
+  '/math-science-app/g5-unit06-operations-20260807.js',
+  '/math-science-app/g5-unit07-fractions-20260807.js',
+  '/math-science-app/g5-unit08-area-20260808.js',
+  '/math-science-app/g5-unit09-multiply-20260807.js',
+  '/math-science-app/g5-unit10-sector-20260808.js',
+  '/lesson/data/math-5a-kang-20261109.js',
+  '/lesson/data/science-5a-kang-20261109.js',
+  '/lesson/data/social-5a-kang-20261109.js',
+  '/lesson/data/chinese-5a-20261109.js',
+  '/lesson/data/science-5b-kang-20261109.js',
+  '/lesson/data/social-5b-kang-20261109.js',
+  '/lesson/data/chinese-5b-20261110.js',
+  '/lesson/data/math-5b-kang-20261223.js',
+  '/lesson/data/math-5a-merge-20261223.js',
+  '/app/view-lesson-20261223.js',
+  '/quest/data/science-5a-kang-20261105.js',
+  '/quest/data/social-5a-kang-20261105.js',
+  '/quest/data/math-5a-kang-20261106.js',
+  '/quest/data/chinese-5a-any-20261106.js',
+  '/quest/data/science-5b-kang-20261109.js',
+  '/quest/data/social-5b-kang-20261109.js',
+  '/quest/data/chinese-5b-20261110.js',
+  '/quest/data/math-5b-kang-20261110.js',
+  '/quest/data/science-4b-any-20261105.js',
+  '/quest/data/social-4b-any-20261105.js',
+  '/quest/exam-20261106.js',
+  '/quest/quest-core-20261223.js',
+  '/quest/teach-link-20261109.js',
+  '/quest/review-20261110.js',
+  '/app/view-quest-20261223.js',
+  '/mindmap/data-20261109.js',
+  '/mindmap/mindmap-core-20261223.js',
+  '/app/view-mindmap-20261223.js',
+  '/parent-core-20261223.js',
+  '/app/view-parent-20261223.js',
+  '/app/tokens-20261223.css',
+  '/splat-core-20261104.css',
+  '/splat-hub-shelf-20261106.css',
+  '/splat-typescale-20261109.css',
+  '/app/shell-20261223.css',
+  '/engine/g5-styles-20260807.css',
+  '/engine/g5-splat-theme-20261104.css',
+  '/engine/g5-teacher-20261106.css',
+  '/lesson/lesson-shell-20261109.css',
+  '/lesson/lesson-5b-20261109.css',
+  '/splat-apps-20261104.css',
+  '/quest/quest-20261223.css',
+  '/quest/teach-link-20261109.css',
+  '/mindmap/mindmap-20261109.css',
+  '/parent-20261223.css',
+  '/site-20261110.webmanifest',
+  '/assets/apple-touch-icon-20261110.png',
+  '/assets/favicon-180-20261110.png',
+  '/assets/favicon-32-20261110.png',
+  '/assets/icon-192-20261110.png',
+  '/assets/icon-512-20261110.png',
+  '/assets/icon-brain-20261104.png',
+  '/assets/icon-bulb-20261104.png',
+  '/assets/icon-chinese-20261104.png',
+  '/assets/icon-classics-20261104.png',
+  '/assets/icon-compass-20261106.png',
+  '/assets/icon-crane-20261104.png',
+  '/assets/icon-crop-20261104.png',
+  '/assets/icon-device-20261104.png',
+  '/assets/icon-earth-20261104.png',
+  '/assets/icon-energy-20261104.png',
+  '/assets/icon-english-20261104.png',
+  '/assets/icon-fish-20261104.png',
+  '/assets/icon-force-20261104.png',
+  '/assets/icon-game-20261104.png',
+  '/assets/icon-gear-20261104.png',
+  '/assets/icon-house-20261104.png',
+  '/assets/icon-mask-20261104.png',
+  '/assets/icon-maskable-512-20261110.png',
+  '/assets/icon-mathlogic-20261104.png',
+  '/assets/icon-mathscience-20261104.png',
+  '/assets/icon-microscope-20261104.png',
+  '/assets/icon-natural-20261104.png',
+  '/assets/icon-pickaxe-20261104.png',
+  '/assets/icon-recycle-20261104.png',
+  '/assets/icon-rock-20261104.png',
+  '/assets/icon-rocket-20261104.png',
+  '/assets/icon-ruler-20261104.png',
+  '/assets/icon-schulte-20261104.png',
+  '/assets/icon-social-20261104.png',
+  '/assets/icon-splash-20261104.png',
+  '/assets/icon-star-20261104.png',
+  '/assets/icon-sun-20261104.png',
+  '/assets/icon-tractor-20261104.png',
+  '/assets/icon-tree-20261104.png',
+  '/assets/icon-veg-20261104.png',
+  '/assets/icon-water-20261104.png',
+  '/assets/icon-wave-20261104.png'
+];
+
+self.addEventListener('install', function (ev) {
+  ev.waitUntil(
+    caches.open(CACHE).then(function (cache) {
+      /* 一個一個加，不用 addAll —— addAll 只要一個檔 404 就整批失敗 */
+      return Promise.all(PRECACHE.map(function (url) {
+        return cache.add(new Request(url, { cache: 'reload' })).catch(function () {
+          /* 單一檔案抓不到就跳過，不要讓整個安裝失敗 */
+        });
+      }));
+    })
+  );
+});
+
+self.addEventListener('activate', function (ev) {
+  ev.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) {
+        if (k !== CACHE && k.indexOf(PREFIX) === 0) return caches.delete(k);
+      }));
+    }).then(function () {
+      return self.clients.claim();
+    })
+  );
+});
+
+function isDoc(req) {
+  return req.mode === 'navigate' || req.destination === 'document';
+}
+
+function keepable(res) {
+  return res && res.ok && res.type === 'basic';
+}
+
+self.addEventListener('fetch', function (ev) {
+  var req = ev.request;
+
+  if (req.method !== 'GET') return;
+  if (req.headers.has('range')) return;
+
+  var url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin) return;
+
+  /* ── HTML 文件：網路優先 ───────────────────────── */
+  if (isDoc(req)) {
+    ev.respondWith(
+      fetch(req).then(function (res) {
+        if (keepable(res)) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(req).then(function (hit) {
+          if (hit) return hit;
+          /* 連自己都沒快取到，就給外殼 —— hash 路由進得去任何畫面 */
+          return caches.match('/index.html').then(function (shell) {
+            return shell || Response.error();
+          });
+        });
+      })
+    );
+    return;
+  }
+
+  /* ── 其他資源：先給快取，背景更新 ───────────────── */
+  ev.respondWith(
+    caches.match(req).then(function (hit) {
+      var live = fetch(req).then(function (res) {
+        if (keepable(res)) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+        }
+        return res;
+      }).catch(function () {
+        return hit || Response.error();
+      });
+
+      /* 有快取就立刻回應，背景那一趟自己跑完 */
+      if (hit) { ev.waitUntil(live.catch(function () {})); return hit; }
+      return live;
+    })
+  );
+});
