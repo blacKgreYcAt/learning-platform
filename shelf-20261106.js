@@ -104,6 +104,14 @@ window.SHELF = {
           tag: '教學',
         },
         {
+          title: '因果鏈',
+          desc: '不是背名詞，是一步一步問「然後呢」，把事情串成一條線',
+          href: '#/chain',
+          icon: 'assets/icon-social-20261104.png',
+          grades: { '5-1': '8 條・康軒版' },
+          tag: '遊戲',
+        },
+        {
           title: '社會科探險',
           desc: '大地觀測、水資源、家鄉踏查',
           href: 'social-studies-app/?grade={grade}',

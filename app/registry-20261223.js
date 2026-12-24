@@ -55,6 +55,14 @@
             'PARENT_INIT()，它只認 #report 這一個 id。殼裡的五上數學會看到合併後的 ' +
             '13 個單元（跟教學頁一致），單獨開 parent-20261110.html 是 10 個。',
     },
+    chain: {
+      title: '因果鏈', icon: 'assets/icon-social-20261104.png',
+      kind: 'native',
+      note: '2026-12-24 新增，不是從舊頁面搬來的。兩層路由：#/chain、#/chain/<id>。' +
+            '題庫問「是什麼」，這裡只問「為什麼會變成這樣」 —— ' +
+            '一步一步接因果，整條走完再要求用一句話收攏。' +
+            '書架上的 href 直接寫 #/chain，不經過 REGISTRY_LOOKUP（它只翻 embed 的 url）。',
+    },
     mathquest: {
       title: '星際數學探險', icon: 'assets/icon-mathscience-20261104.png',
       kind: 'embed', url: 'math-science-app/index.html', setup: true,

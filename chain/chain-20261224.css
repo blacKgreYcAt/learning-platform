@@ -1,0 +1,142 @@
+/* 因果鏈闖關 — 樣式（2026-12-24）
+ *
+ * 前綴 .cg-，全域載入，不走 Shell.useStyles()。
+ * 只用 app/tokens-20261223.css 的變數，這裡不定義任何新變數。
+ *
+ * 視覺上的一個決定：已經走過的鏈永遠留在畫面上，往下長。
+ * 孩子要看得到「我是怎麼走到這裡的」—— 那條線本身就是記憶的鉤子，
+ * 答完就清掉的話，跟一題一題的選擇題沒有差別。
+ */
+
+.cg-wrap { max-width: 56rem; margin: 0 auto; padding: 0 0 3rem; }
+
+.cg-h1 {
+  margin: .2rem 0 .4rem; font-size: 1.6rem; letter-spacing: .02em;
+  color: var(--text);
+}
+.cg-lede { margin: 0 0 1.4rem; color: var(--text-dim); line-height: 1.7; }
+.cg-empty { color: var(--text-dim); }
+
+/* ── 挑一條鏈 ───────────────────────────── */
+.cg-unit {
+  margin: 1.6rem 0 .6rem; font-size: .92rem; letter-spacing: .08em;
+  color: var(--ink-gold); text-transform: none;
+}
+.cg-unit::before { content: '▌'; margin-right: .4rem; color: var(--accent); }
+
+.cg-grid { display: grid; gap: .6rem; grid-template-columns: 1fr; }
+@media (min-width: 40rem) { .cg-grid { grid-template-columns: 1fr 1fr; } }
+
+.cg-card {
+  display: flex; align-items: center; gap: .8rem; width: 100%;
+  padding: .85rem 1rem; text-align: left; cursor: pointer;
+  border: 2px solid var(--line); border-radius: var(--radius);
+  background: var(--bg-card); color: var(--text);
+  font: inherit; min-height: var(--tap-min, 44px);
+  transition: border-color .12s, transform .12s;
+}
+.cg-card:hover, .cg-card:focus-visible {
+  border-color: var(--accent); transform: translateY(-1px); outline: none;
+}
+.cg-card.is-done { border-color: rgba(var(--accent-rgb), .45); }
+.cg-card-icon { font-size: 1.5rem; line-height: 1; flex: 0 0 auto; }
+.cg-card-body { display: flex; flex-direction: column; gap: .2rem; flex: 1 1 auto; min-width: 0; }
+.cg-card-title { font-weight: 700; line-height: 1.4; }
+.cg-card-meta { font-size: .76rem; color: var(--text-dim); }
+.cg-card-tick { color: var(--good); font-size: 1.1rem; flex: 0 0 auto; }
+
+/* ── 玩一條鏈 ───────────────────────────── */
+.cg-head { display: flex; align-items: center; gap: .7rem; margin-bottom: .6rem; }
+.cg-head-icon { font-size: 1.8rem; line-height: 1; }
+.cg-head-text { display: flex; flex-direction: column; min-width: 0; }
+.cg-head-title { font-size: 1.15rem; font-weight: 800; color: var(--text); line-height: 1.35; }
+.cg-head-unit { font-size: .76rem; color: var(--text-dim); }
+
+.cg-hud {
+  display: flex; gap: .5rem; flex-wrap: wrap; align-items: center;
+  margin-bottom: 1rem; font-size: .78rem;
+}
+.cg-hud > span {
+  padding: .22rem .6rem; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--text-dim);
+}
+.cg-hud-combo.is-hot {
+  border-color: var(--ink-gold); color: var(--ink-gold); font-weight: 700;
+}
+.cg-hud-score { margin-left: auto; color: var(--text); font-weight: 700; }
+
+/* 走過的鏈 */
+.cg-trail { display: flex; flex-direction: column; align-items: stretch; }
+.cg-arrow {
+  text-align: center; color: var(--accent); font-size: 1.05rem;
+  line-height: 1; padding: .25rem 0; opacity: .8;
+}
+.cg-node {
+  border: 2px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: var(--radius); padding: .7rem .9rem;
+  background: var(--bg-card2, var(--bg-card));
+}
+.cg-node.is-fixed { border-left-color: var(--bad); }
+.cg-node-text { line-height: 1.6; color: var(--text); }
+.cg-node-why {
+  margin-top: .45rem; padding-top: .45rem; font-size: .8rem; line-height: 1.65;
+  color: var(--text-dim); border-top: 1px dashed var(--line);
+}
+.cg-node-why b { color: var(--ink-gold); font-weight: 700; }
+.cg-node-tag { margin-top: .4rem; font-size: .74rem; color: var(--bad); }
+
+/* 問句與選項 */
+.cg-ask { margin-top: 1.1rem; }
+.cg-q { margin: 0 0 .7rem; font-size: 1.02rem; font-weight: 700; color: var(--text); line-height: 1.6; }
+.cg-opts { display: flex; flex-direction: column; gap: .5rem; }
+.cg-opt {
+  width: 100%; text-align: left; padding: .8rem 1rem; cursor: pointer;
+  border: 2px solid var(--line); border-radius: var(--radius);
+  background: var(--bg-card); color: var(--text);
+  font: inherit; line-height: 1.6; min-height: var(--tap-min, 44px);
+  transition: border-color .12s, background .12s;
+}
+.cg-opt--long { font-size: .92rem; }
+.cg-opt:not(:disabled):hover, .cg-opt:not(:disabled):focus-visible {
+  border-color: var(--accent); outline: none;
+}
+.cg-opt:disabled { cursor: default; opacity: .75; }
+.cg-opt.is-right {
+  border-color: var(--good); background: rgba(80, 220, 140, .1); opacity: 1;
+}
+.cg-opt.is-wrong {
+  border-color: var(--bad); background: rgba(255, 90, 90, .1); opacity: 1;
+}
+.cg-opt.is-picked { font-weight: 700; }
+
+.cg-note { margin-top: .7rem; font-size: .88rem; line-height: 1.6; }
+.cg-note.is-good { color: var(--good); }
+.cg-note.is-bad { color: var(--bad); }
+
+.cg-next {
+  margin-top: .8rem; padding: .7rem 1.3rem; cursor: pointer;
+  border: 2px solid var(--accent); border-radius: var(--radius);
+  background: var(--accent); color: var(--ink-black, #08141a);
+  font: inherit; font-weight: 800; min-height: var(--tap-min, 44px);
+}
+.cg-next--ghost { background: transparent; color: var(--text); border-color: var(--line); }
+.cg-next:focus-visible { outline: 2px solid var(--ink-gold); outline-offset: 2px; }
+
+/* 結果 */
+.cg-done { text-align: center; padding: .6rem 0; }
+.cg-done-score { font-size: 2.6rem; font-weight: 900; color: var(--ink-gold); line-height: 1.1; }
+.cg-done-score span { font-size: 1rem; font-weight: 600; color: var(--text-dim); }
+.cg-done-sub { margin-top: .4rem; color: var(--text); }
+.cg-done-recap {
+  margin: 1rem auto 0; max-width: 40rem; text-align: left;
+  padding: .8rem 1rem; line-height: 1.75;
+  border: 2px dashed var(--line); border-radius: var(--radius); color: var(--text);
+}
+.cg-done-recap b { color: var(--ink-gold); }
+.cg-done-best { margin-top: .8rem; font-size: .8rem; color: var(--text-dim); }
+.cg-done-btns { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
+
+/* 手指操作：按得到的地方都拉到 44px */
+@media (pointer: coarse) {
+  .cg-opt, .cg-next, .cg-card { min-height: 48px; }
+}

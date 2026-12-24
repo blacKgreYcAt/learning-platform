@@ -117,9 +117,23 @@ window.PARENT_INIT = function () {
   });
   var schAny = schRows.filter(function (r) { return r.best !== null || r.done; });
 
+  /* 因果鏈：自己存自己的最佳成績（chain-20261224），跟舒爾特一樣，
+     所以也要在 anyData 之前算好 —— 不然只玩過因果鏈的孩子會看到
+     「這台裝置上還沒有紀錄」。 */
+  var chainSaved = {};
+  try { chainSaved = JSON.parse(localStorage.getItem('chain-20261224')) || {}; } catch (e) {}
+  var chainDefs = (window.CHAINS || []);
+  var chainRows = chainDefs.map(function (c) {
+    var rec = chainSaved[c.id] || null;
+    /* 滿分 = 每一步加最後收攏題，連擊都沒斷。跟遊戲裡算法一致。 */
+    var max = 0, n = c.steps.length + 1;
+    for (var i = 0; i < n; i++) max += Math.round(100 * Math.min(1 + 0.5 * i, 3));
+    return { c: c, rec: rec, max: max };
+  }).filter(function (r) { return r.rec && r.rec.plays; });
+
   /* ═══════════ 沒有任何資料 ═══════════ */
   var anyData = Object.keys(DB.best).length || DB.wrong.length ||
-                tutorLog.length || plog.length || schAny.length;
+                tutorLog.length || plog.length || schAny.length || chainRows.length;
   if (!anyData) {
     root.innerHTML =
       '<section class="card"><h2>這台裝置上還沒有紀錄</h2>' +
@@ -208,7 +222,7 @@ window.PARENT_INIT = function () {
     html += '<p class="pt-empty">練習紀錄是 2026-11-10 才加上去的，' +
       '在那之前練的都沒有留下來。<br>' +
       '之後每練完一次（闖關、月考測驗卷、錯題複習、引導式教學、' +
-      '舒爾特方格都算）會自動記一筆，' +
+      '舒爾特方格、因果鏈都算）會自動記一筆，' +
       '這一段就會長出來。</p>';
   } else {
     html += '<div class="pt-cards">' +
@@ -239,7 +253,7 @@ window.PARENT_INIT = function () {
     html += '<p class="pt-note" style="margin-top:.9rem">' +
       '每一根是一天練了幾分鐘，從 ' +
       (d0.getMonth() + 1) + '/' + d0.getDate() + ' 到今天。' +
-      '闖關、月考測驗卷、錯題複習、引導式教學、舒爾特方格都算。<br>' +
+      '闖關、月考測驗卷、錯題複習、引導式教學、舒爾特方格、因果鏈都算。<br>' +
       '<b>重點看的是有幾天有練，不是總題數</b> —— ' +
       '一次做五十題再放三個禮拜，記憶效果比每天十題差很多。</p>';
   }
@@ -317,6 +331,32 @@ window.PARENT_INIT = function () {
       '<b>看趨勢就好，不用跟別人比</b>。<br>' +
       '2026-12-24 之後每完成一輪也會記進上面的長條圖；' +
       '在那之前的只留得下最佳成績，沒有逐次紀錄。</p>';
+  }
+  html += '</section>';
+
+  /* ═══════════ 二點六、因果鏈 ═══════════
+
+     這一段跟上面的正確率不一樣，別用同一把尺看。
+     闖關的正確率在問「記不記得」，因果鏈在問「推不推得出來」 ——
+     一條鏈第一次走通常會掉幾分，第二次才會順。所以這裡看的是
+     「有沒有再走一次、分數有沒有往上」，不是一次就滿分。 */
+  html += '<section class="card"><h2>因果鏈</h2>';
+  if (!chainRows.length) {
+    html += '<p class="pt-empty">因果鏈還沒有紀錄。</p>';
+  } else {
+    html += '<div class="pt-cards">' + chainRows.map(function (r) {
+      var pct = Math.round(r.rec.best / r.max * 100);
+      return '<div class="pt-card ' + (pct >= 85 ? 'good' : '') + '">' +
+        '<b class="sm">' + pct + '%</b>' +
+        '<span>' + esc(r.c.title) + '<br>' +
+        esc(r.c.unit) + '・走過 ' + r.rec.plays + ' 次' +
+        '</span></div>';
+    }).join('') + '</div>';
+    html += '<p class="pt-note" style="margin-top:.9rem">' +
+      '因果鏈問的是「為什麼會變成這樣」，不是「記不記得」。' +
+      '第一次走掉幾分很正常 —— <b>要看的是他願不願意再走一次，第二次有沒有比較順</b>。<br>' +
+      '已經走通 ' + chainRows.length + ' / ' + chainDefs.length + ' 條。' +
+      '分數含連擊加成，所以連續答對的分數會比較高。</p>';
   }
   html += '</section>';
 
