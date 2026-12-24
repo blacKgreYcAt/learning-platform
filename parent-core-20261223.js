@@ -95,8 +95,31 @@ window.PARENT_INIT = function () {
 
   var html = '';
 
+  /* 舒爾特方格的成績是它自己存的（schulte_<難度>_best / _completed），
+     要在「沒有任何資料」之前就算出來 —— 不然只玩過舒爾特的話，
+     這一頁會說「還沒有紀錄」，可是其實是有的。 */
+  var SCH = [
+    { k: 'easy',        name: '入門級', spec: '3 × 3',          target: 20 },
+    { k: 'medium',      name: '標準級', spec: '5 × 5',          target: 35 },
+    { k: 'hard',        name: '進階級', spec: '7 × 7',          target: 60 },
+    { k: 'distraction', name: '干擾級', spec: '5 × 5 + 字母干擾', target: 25 }
+  ];
+  function lsNum(key) {
+    var v = parseInt(localStorage.getItem(key), 10);
+    return isNaN(v) ? null : v;
+  }
+  var schRows = SCH.map(function (d) {
+    return {
+      d: d,
+      best: lsNum('schulte_' + d.k + '_best'),
+      done: lsNum('schulte_' + d.k + '_completed') || 0
+    };
+  });
+  var schAny = schRows.filter(function (r) { return r.best !== null || r.done; });
+
   /* ═══════════ 沒有任何資料 ═══════════ */
-  var anyData = Object.keys(DB.best).length || DB.wrong.length || tutorLog.length || plog.length;
+  var anyData = Object.keys(DB.best).length || DB.wrong.length ||
+                tutorLog.length || plog.length || schAny.length;
   if (!anyData) {
     root.innerHTML =
       '<section class="card"><h2>這台裝置上還沒有紀錄</h2>' +
@@ -184,7 +207,8 @@ window.PARENT_INIT = function () {
   if (!plog.length) {
     html += '<p class="pt-empty">練習紀錄是 2026-11-10 才加上去的，' +
       '在那之前練的都沒有留下來。<br>' +
-      '之後每練完一次（闖關、月考測驗卷、錯題複習都算）會自動記一筆，' +
+      '之後每練完一次（闖關、月考測驗卷、錯題複習、引導式教學、' +
+      '舒爾特方格都算）會自動記一筆，' +
       '這一段就會長出來。</p>';
   } else {
     html += '<div class="pt-cards">' +
@@ -215,7 +239,7 @@ window.PARENT_INIT = function () {
     html += '<p class="pt-note" style="margin-top:.9rem">' +
       '每一根是一天練了幾分鐘，從 ' +
       (d0.getMonth() + 1) + '/' + d0.getDate() + ' 到今天。' +
-      '闖關、月考測驗卷、錯題複習、引導式教學都算。<br>' +
+      '闖關、月考測驗卷、錯題複習、引導式教學、舒爾特方格都算。<br>' +
       '<b>重點看的是有幾天有練，不是總題數</b> —— ' +
       '一次做五十題再放三個禮拜，記憶效果比每天十題差很多。</p>';
   }
@@ -262,6 +286,37 @@ window.PARENT_INIT = function () {
       '<span style="color:var(--amber)">黃＝六到八成</span>　' +
       '<span style="color:var(--red)">紅＝不到六成</span>。' +
       '排序是正確率低的在上面。</p>';
+  }
+  html += '</section>';
+
+  /* ═══════════ 二點五、專注力訓練 ═══════════
+
+     舒爾特方格一直是自己存自己的（schulte_<難度>_best / _completed），
+     跟其他練習完全沒有接起來，所以這一頁以前看不到他練了什麼。
+     現在兩邊都接：每完成一輪會寫進統一的練習紀錄（所以上面的長條圖
+     算得到），這一段則是把歷史最佳成績讀出來 —— 那些是 2026-12-24
+     以前就累積的，沒有時間戳，補不進流水帳，只能單獨顯示。 */
+  html += '<section class="card"><h2>專注力訓練</h2>';
+  if (!schAny.length) {
+    html += '<p class="pt-empty">舒爾特方格還沒有紀錄。</p>';
+  } else {
+    html += '<div class="pt-cards">' + schRows.map(function (r) {
+      var hit = r.best !== null && r.best <= r.d.target;
+      return '<div class="pt-card ' + (hit ? 'good' : '') + '">' +
+        '<b class="sm">' + (r.best === null ? '—' : r.best + ' 秒') + '</b>' +
+        '<span>' + esc(r.d.name) + '　' + esc(r.d.spec) + '<br>' +
+        (r.best === null
+          ? (r.done ? '完成 ' + r.done + ' 輪，沒留下最佳成績' : '還沒練過')
+          : (hit ? '已達標（' + r.d.target + ' 秒內）' : '目標 ' + r.d.target + ' 秒') +
+            '・完成 ' + r.done + ' 輪') +
+        '</span></div>';
+    }).join('') + '</div>';
+    html += '<p class="pt-note" style="margin-top:.9rem">' +
+      '數字是歷史最佳秒數，綠色表示打到該級的目標時間。' +
+      '這個練的是視覺搜尋和專注，不是學科 —— ' +
+      '<b>看趨勢就好，不用跟別人比</b>。<br>' +
+      '2026-12-24 之後每完成一輪也會記進上面的長條圖；' +
+      '在那之前的只留得下最佳成績，沒有逐次紀錄。</p>';
   }
   html += '</section>';
 

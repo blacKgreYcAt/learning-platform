@@ -37,7 +37,10 @@ window.QUEST_EXAM_INIT = function () {
   css.textContent = [
     '.exam-head{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-bottom:1rem}',
     '.exam-timer{font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}',
-    /* 題號方格：一眼看出哪幾題還沒寫 */
+    /* 題號方格：一眼看出哪幾題還沒寫。
+       放在選項下面、交卷按鈕上面 —— 它是交卷前的檢查工具，
+       不是作答中會用的東西（作答走上一題／下一題）。
+       原本擺在題目前面，格子放大到 44px 之後會把題目擠到螢幕外。 */
     '.exam-map{display:flex;flex-wrap:wrap;gap:.35rem;margin:.9rem 0 1.2rem}',
     '.exam-map button{font:inherit;font-size:.78rem;font-weight:800;cursor:pointer;',
     '  width:2rem;height:2rem;border-radius:7px;color:var(--dim);',
@@ -49,7 +52,19 @@ window.QUEST_EXAM_INIT = function () {
     /* 交卷後的逐題檢討 */
     '.ri.ok{background:rgba(169,214,54,.08);border-left-color:var(--good)}',
     '.ri-yours{color:var(--bad)}',
-    '@media (max-width:480px){.exam-map button{width:1.8rem;height:1.8rem;font-size:.72rem}}'
+    /* 手指點的時候要有 44px 可按範圍（Apple 和 Google 都是這個數字）。
+       原本是「螢幕小於 480px 就縮到 1.8rem(28.8px)」—— 方向剛好相反，
+       小螢幕正是用手指的場合，不該更小。改用 pointer:coarse 判斷，
+       用滑鼠的維持 2rem 就夠準。
+
+       40 題排 44px 的方格會變高，所以間距從 .35rem 縮到 2px 補回來：
+       一格 46px，比原本(28.8+5.6=34.4px)只多一點，可按範圍卻是完整的 44x44。
+       不用 ::after 往外撐那種做法 —— 實測過，<button> 的可按範圍只算它
+       自己的邊框盒，偽元素撐出去的部分點不到。 */
+    '@media (pointer:coarse){',
+    '  .exam-map{gap:2px}',
+    '  .exam-map button{width:2.75rem;height:2.75rem;font-size:.9rem}',
+    '}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -160,18 +175,18 @@ window.QUEST_EXAM_INIT = function () {
         '<span>已寫 ' + answered() + '</span>' +
         '<span class="exam-timer" id="exam-timer">' + fmtTime(Date.now() - run.startedAt) + '</span>' +
       '</div>' +
-      '<div class="exam-map">' +
-        run.items.map(function (x, i) {
-          return '<button data-go="' + i + '" class="' +
-            (x.picked !== null ? 'done ' : '') + (i === run.i ? 'here' : '') + '">' + (i + 1) + '</button>';
-        }).join('') +
-      '</div>' +
       '<div class="q-text">' + Q.esc(it.q.q) + '</div>' +
       '<div class="opts">' +
         it.pairs.map(function (p, i) {
           // 作答中不顯示對錯，只顯示「這題我選了哪個」
           return '<button class="opt' + (it.picked === i ? ' right' : '') + '" data-pick="' + i + '">' +
             Q.esc(p.text) + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="exam-map">' +
+        run.items.map(function (x, i) {
+          return '<button data-go="' + i + '" class="' +
+            (x.picked !== null ? 'done ' : '') + (i === run.i ? 'here' : '') + '">' + (i + 1) + '</button>';
         }).join('') +
       '</div>' +
       '<div class="exam-foot">' +

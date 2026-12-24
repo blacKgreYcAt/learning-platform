@@ -538,6 +538,9 @@
   </div>
 </div>
 
+<!-- 練習紀錄。拿掉這一行，下面那個 QUEST_LOG 呼叫會變成 no-op，遊戲照常運作。 -->
+<script src="../practice-log-20261110.js"></script>
+
 <script>
 // ════ STATE ════
 const gameState = {
@@ -751,6 +754,18 @@ function completeTask() {
   if (gameState.wrongClicks === 0) {
     localStorage.setItem('schulte_perfect', 'true');
     localStorage.setItem(`schulte_${gameState.currentDifficulty}_perfect`, 'true');
+  }
+
+  /* 併進統一的練習紀錄，這樣家長檢視的「最近兩週」才看得到他有沒有在練專注力。
+     刻意只記時間、不記題數 —— 點格子不是做題，混進「兩週內做的題數」
+     會讓那個數字失真。沒載入 practice-log 的話這一段自動跳過。 */
+  if (window.QUEST_LOG) {
+    window.QUEST_LOG({
+      kind: 'focus',
+      subject: '專注力',
+      where: '舒爾特方格・' + (getDifficultyName(gameState.currentDifficulty) || ''),
+      sec: Math.max(1, gameState.timeSpent)
+    });
   }
 
   // 標記任務完成（直接在這裡調用，邏輯清晰）

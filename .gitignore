@@ -1,0 +1,16 @@
+# 本機跑測試伺服器留下的
+server.pid
+
+# Claude Code 的本機設定（含權限設定，不該進版控）
+.claude/settings.local.json
+
+# macOS
+.DS_Store
+._*
+
+# 編輯器
+.vscode/
+.idea/
+
+# 相依套件（目前沒有，先擋著）
+node_modules/
