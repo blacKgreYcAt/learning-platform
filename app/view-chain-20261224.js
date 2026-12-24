@@ -93,7 +93,7 @@
 
     wrap.append(el('h1', 'cg-h1', '🔗 因果鏈'));
     var lede = el('p', 'cg-lede');
-    lede.textContent = '社會不是一堆名詞，是一串「所以」。每一步只問你一件事：然後呢？';
+    lede.textContent = '知識不是一堆名詞，是一串「所以」。每一步只問你一件事：然後呢？';
     wrap.append(lede);
 
     var list = pool();
@@ -104,17 +104,35 @@
 
     var saved = readAll();
 
-    /* 照單元分組，順序照資料檔出現的順序 */
-    var order = [], groups = {};
+    /* 先照科目分組，科目裡面再照單元分；順序都照資料檔出現的順序。
+       只有一個科目的時候不印科目標題 —— 那是多餘的一層。 */
+    var subjects = [], bySubject = {};
     list.forEach(function (c) {
-      if (!groups[c.unit]) { groups[c.unit] = []; order.push(c.unit); }
-      groups[c.unit].push(c);
+      var s = c.subject || '其他';
+      if (!bySubject[s]) { bySubject[s] = { order: [], groups: {} }; subjects.push(s); }
+      var g = bySubject[s];
+      if (!g.groups[c.unit]) { g.groups[c.unit] = []; g.order.push(c.unit); }
+      g.groups[c.unit].push(c);
+    });
+    var manySubjects = subjects.length > 1;
+
+    subjects.forEach(function (subject) {
+      if (manySubjects) {
+        var n = bySubject[subject].order.reduce(function (a, u) {
+          return a + bySubject[subject].groups[u].length;
+        }, 0);
+        var head = el('h2', 'cg-subject');
+        head.innerHTML = esc(subject) + '<span class="cg-subject-n">' + n + ' 條</span>';
+        wrap.append(head);
+      }
+      renderUnits(bySubject[subject], manySubjects);
     });
 
-    order.forEach(function (unit) {
-      wrap.append(el('h2', 'cg-unit', unit));
+    function renderUnits(g, nested) {
+      g.order.forEach(function (unit) {
+      wrap.append(el('h3', 'cg-unit' + (nested ? ' is-sub' : ''), unit));
       var grid = el('div', 'cg-grid');
-      groups[unit].forEach(function (c) {
+      g.groups[unit].forEach(function (c) {
         var rec = saved[c.id];
         var card = el('button', 'cg-card' + (rec && rec.done ? ' is-done' : ''));
         card.type = 'button';
@@ -133,7 +151,8 @@
         grid.append(card);
       });
       wrap.append(grid);
-    });
+      });
+    }
 
     wrap.addEventListener('click', function (ev) {
       var card = ev.target.closest('.cg-card[data-id]');

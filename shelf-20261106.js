@@ -152,6 +152,14 @@ window.SHELF = {
       key: 'math', name: '數學', icon: '🚀', color: 'var(--ink-cyan)',
       items: [
         {
+          title: '因果鏈',
+          desc: '不是背公式，是推出來：為什麼三角形要除以 2、為什麼除以分數等於乘倒數',
+          href: '#/chain',
+          icon: 'assets/icon-mathscience-20261104.png',
+          grades: { '5-1': '8 條・康軒版', '5-2': '8 條' },
+          tag: '遊戲',
+        },
+        {
           title: '星際數學探險',
           desc: '引導式教學，先帶你想通，再一步一步算',
           href: 'math-science-app/?grade={grade}',

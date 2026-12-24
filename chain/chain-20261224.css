@@ -24,6 +24,21 @@
 }
 .cg-unit::before { content: '▌'; margin-right: .4rem; color: var(--accent); }
 
+/* 三個科目同時出現時才會有這一層；只有一科時 JS 不印它。 */
+.cg-subject {
+  display: flex; align-items: baseline; gap: .6rem;
+  margin: 2.2rem 0 .2rem; padding-bottom: .4rem;
+  border-bottom: 2px solid var(--line);
+  font-size: 1.12rem; color: var(--text-main);
+}
+.cg-subject:first-of-type { margin-top: 1.4rem; }
+.cg-subject-n {
+  font-size: .76rem; font-weight: 400; letter-spacing: .06em;
+  color: var(--text-dim);
+}
+/* 科目底下的單元縮一格，才看得出層級。 */
+.cg-unit.is-sub { margin-top: 1.1rem; padding-left: .3rem; }
+
 .cg-grid { display: grid; gap: .6rem; grid-template-columns: 1fr; }
 @media (min-width: 40rem) { .cg-grid { grid-template-columns: 1fr 1fr; } }
 
