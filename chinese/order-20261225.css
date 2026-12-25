@@ -1,0 +1,163 @@
+/* 篇章排序 — 2026-12-25
+ * .po- 前綴，全域載入，不走 Shell.useStyles()。
+ * 顏色一律用 tokens-20261223.css 的變數，不要寫死色碼。
+ */
+
+.po-wrap { max-width: 46rem; margin: 0 auto; padding: 0 0 3rem; }
+
+/* 這一條不能拿掉。排完之後 JS 用 el.hidden = true 把遊戲區收起來，
+   但 hidden 屬性靠的是瀏覽器預設的 display:none —— 下面那些
+   .po-slots / .po-bag / .po-bar / .po-hud 都寫了 display:flex，
+   作者樣式贏過預設樣式，收不起來。元素的 .hidden 讀起來還是 true，
+   所以只檢查屬性的測試會過，但畫面上東西還在。 */
+.po-wrap [hidden] { display: none !important; }
+
+.po-h1 { margin: 0 0 .3rem; font-size: 1.5rem; }
+.po-lede { margin: 0 0 1.2rem; color: var(--text-dim); line-height: 1.7; }
+.po-empty { color: var(--text-dim); }
+.po-foot { margin-top: 1.6rem; font-size: .8rem; color: var(--text-dim); }
+
+/* ── 挑一篇 ───────────────────────────── */
+.po-unit {
+  margin: 1.6rem 0 .6rem; font-size: .92rem; letter-spacing: .08em;
+  color: var(--ink-gold);
+}
+.po-unit::before { content: '▌'; margin-right: .4rem; color: var(--accent); }
+
+.po-grid { display: grid; gap: .6rem; grid-template-columns: 1fr; }
+@media (min-width: 40rem) { .po-grid { grid-template-columns: 1fr 1fr; } }
+
+.po-card {
+  display: flex; align-items: center; gap: .7rem;
+  width: 100%; padding: .75rem .85rem; text-align: left;
+  background: var(--bg-card); border: 1px solid var(--line);
+  border-radius: var(--radius); color: var(--text-main);
+  cursor: pointer; font: inherit;
+  transition: border-color .15s, transform .08s;
+}
+.po-card:hover { border-color: var(--accent); }
+.po-card:active { transform: translateY(1px); }
+.po-card.is-done { border-color: var(--good); }
+.po-card-icon { font-size: 1.5rem; line-height: 1; flex: none; }
+.po-card-body { display: flex; flex-direction: column; gap: .15rem; min-width: 0; flex: 1; }
+.po-card-title { font-weight: 600; }
+.po-card-meta { font-size: .76rem; color: var(--text-dim); }
+.po-card-tick { flex: none; color: var(--good); font-size: 1rem; }
+
+/* ── 排一篇 ───────────────────────────── */
+.po-head { display: flex; align-items: center; gap: .7rem; margin-bottom: .5rem; }
+.po-head-icon { font-size: 1.8rem; line-height: 1; }
+.po-head-title { display: block; font-size: 1.22rem; font-weight: 700; }
+.po-head-sub { display: block; font-size: .78rem; color: var(--text-dim); }
+
+.po-hud {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 0 0 .9rem; padding: .4rem .6rem;
+  background: var(--bg-card2); border-radius: var(--radius);
+  font-size: .82rem; color: var(--text-dim);
+}
+.po-hud-score { font-weight: 700; color: var(--ink-gold); }
+
+.po-sub {
+  margin: 1.4rem 0 .5rem; font-size: .85rem; letter-spacing: .06em;
+  color: var(--text-dim);
+}
+
+/* 格子 */
+.po-slots { display: flex; flex-direction: column; gap: .4rem; }
+.po-slot {
+  display: flex; align-items: stretch; gap: .5rem;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--bg-card); overflow: hidden;
+}
+.po-slot.is-empty { border-style: dashed; background: transparent; }
+.po-slot-no {
+  flex: none; width: 2rem; display: flex; align-items: center; justify-content: center;
+  background: var(--bg-card2); color: var(--text-dim);
+  font-size: .8rem; font-weight: 700;
+}
+.po-slot.is-empty .po-slot-no { background: transparent; }
+.po-slot-ph {
+  flex: 1; padding: .7rem .6rem; color: var(--text-dim);
+  font-size: .85rem; line-height: 1.6;
+}
+/* 提示打開之後，那一格要看得出來不一樣 */
+.po-slot-ph.is-hint { color: var(--ink-gold); }
+.po-slot-text {
+  flex: 1; padding: .7rem .6rem; text-align: left;
+  background: none; border: 0; color: var(--text-main);
+  font: inherit; line-height: 1.7; cursor: pointer;
+}
+.po-slot-text:hover { background: var(--bg-card2); }
+
+/* 待排區 */
+.po-bag { display: flex; flex-direction: column; gap: .4rem; }
+.po-bag-empty { color: var(--text-dim); font-size: .85rem; margin: 0; }
+.po-chip {
+  width: 100%; padding: .7rem .75rem; text-align: left;
+  background: var(--bg-card2); border: 1px solid var(--line);
+  border-radius: var(--radius); color: var(--text-main);
+  font: inherit; line-height: 1.7; cursor: pointer;
+  transition: border-color .15s, transform .08s;
+}
+.po-chip:hover { border-color: var(--accent); }
+.po-chip:active { transform: translateY(1px); }
+
+/* 回饋 */
+.po-note {
+  margin: 1rem 0 0; padding: .7rem .8rem; border-radius: var(--radius);
+  font-size: .88rem; line-height: 1.7;
+}
+.po-note.is-bad { background: var(--bg-card2); border-left: 3px solid var(--bad); }
+.po-note.is-good { background: var(--bg-card2); border-left: 3px solid var(--good); }
+
+.po-bar { display: flex; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; }
+.po-btn {
+  padding: .6rem 1.1rem; border-radius: var(--radius);
+  background: var(--accent); border: 1px solid var(--accent);
+  color: var(--ink-black); font: inherit; font-weight: 700; cursor: pointer;
+}
+.po-btn:disabled { opacity: .45; cursor: default; }
+.po-btn--ghost {
+  background: transparent; color: var(--text-main); border-color: var(--line);
+}
+
+/* ── 排對之後 ───────────────────────────── */
+.po-done { margin-top: .5rem; }
+.po-done-score { margin: 0; font-size: 1.8rem; font-weight: 800; color: var(--ink-gold); }
+.po-done-sub { margin: .2rem 0 0; color: var(--text-dim); font-size: .88rem; }
+
+.po-para {
+  margin: 0; padding: .9rem 1rem;
+  background: var(--bg-card); border: 1px solid var(--line);
+  border-radius: var(--radius); line-height: 2; text-indent: 2em;
+}
+/* 線索詞要一眼看得到 —— 整個遊戲就是在練這個 */
+.po-cue {
+  color: var(--ink-gold); font-weight: 700;
+  border-bottom: 2px solid var(--accent);
+}
+.po-struct { margin: .6rem 0 0; font-size: .85rem; color: var(--text-dim); }
+
+.po-why { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .7rem; }
+.po-why li { line-height: 1.75; }
+.po-why-cue {
+  display: inline-block; margin-right: .45rem; padding: .05rem .4rem;
+  background: var(--bg-card2); border-radius: 4px;
+  font-size: .78rem; color: var(--ink-gold); white-space: nowrap;
+}
+.po-why-text { font-size: .9rem; }
+
+.po-take {
+  margin: 1.4rem 0 0; padding: .9rem 1rem;
+  background: var(--bg-card2); border-left: 3px solid var(--ink-gold);
+  border-radius: var(--radius); line-height: 1.8; font-size: .92rem;
+}
+.po-done-best { margin: 1rem 0 0; font-size: .82rem; color: var(--text-dim); }
+.po-done-btns { display: flex; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; }
+
+/* 手指要按得到：iPad 和手機上所有可按的東西至少 48px */
+@media (pointer: coarse) {
+  .po-card, .po-chip, .po-slot-text, .po-btn { min-height: 48px; }
+  .po-btn { display: inline-flex; align-items: center; }
+}

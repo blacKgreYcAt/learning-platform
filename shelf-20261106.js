@@ -196,6 +196,14 @@ window.SHELF = {
       key: 'chinese', name: '國語', icon: '📚', color: 'var(--ink-orange)',
       items: [
         {
+          title: '篇章排序',
+          desc: '句子打散再排回去 —— 練的是「你怎麼知道它排這裡」',
+          href: '#/order',
+          icon: 'assets/icon-chinese-20261104.png',
+          grades: { '5-1': '8 篇・各版本通用', '5-2': '8 篇・各版本通用' },
+          tag: '遊戲',
+        },
+        {
           title: '引導式教學',
           desc: '按能力分不按課文分：五上字詞成語修辭閱讀，五下字音詞語標點文體',
           href: 'lesson/index.html?subject=chinese',

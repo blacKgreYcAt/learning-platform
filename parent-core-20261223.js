@@ -131,9 +131,20 @@ window.PARENT_INIT = function () {
     return { c: c, rec: rec, max: max };
   }).filter(function (r) { return r.rec && r.rec.plays; });
 
+  /* 篇章排序：也是自己存自己的（order-20261225）。同樣要在 anyData
+     之前算好 —— 這是第三次踩同一個坑了（舒爾特、因果鏈、篇章排序）：
+     只要是不走 QUEST_LOG 的自存資料，就得記得加進 anyData。 */
+  var ordSaved = {};
+  try { ordSaved = JSON.parse(localStorage.getItem('order-20261225')) || {}; } catch (e) {}
+  var ordDefs = (window.ORDER_SETS || []);
+  var ordRows = ordDefs.map(function (o) {
+    return { o: o, rec: ordSaved[o.id] || null, max: o.sentences.length * 100 };
+  }).filter(function (r) { return r.rec && r.rec.plays; });
+
   /* ═══════════ 沒有任何資料 ═══════════ */
   var anyData = Object.keys(DB.best).length || DB.wrong.length ||
-                tutorLog.length || plog.length || schAny.length || chainRows.length;
+                tutorLog.length || plog.length || schAny.length ||
+                chainRows.length || ordRows.length;
   if (!anyData) {
     root.innerHTML =
       '<section class="card"><h2>這台裝置上還沒有紀錄</h2>' +
@@ -222,7 +233,7 @@ window.PARENT_INIT = function () {
     html += '<p class="pt-empty">練習紀錄是 2026-11-10 才加上去的，' +
       '在那之前練的都沒有留下來。<br>' +
       '之後每練完一次（闖關、月考測驗卷、錯題複習、引導式教學、' +
-      '舒爾特方格、因果鏈都算）會自動記一筆，' +
+      '舒爾特方格、因果鏈、篇章排序都算）會自動記一筆，' +
       '這一段就會長出來。</p>';
   } else {
     html += '<div class="pt-cards">' +
@@ -253,7 +264,7 @@ window.PARENT_INIT = function () {
     html += '<p class="pt-note" style="margin-top:.9rem">' +
       '每一根是一天練了幾分鐘，從 ' +
       (d0.getMonth() + 1) + '/' + d0.getDate() + ' 到今天。' +
-      '闖關、月考測驗卷、錯題複習、引導式教學、舒爾特方格、因果鏈都算。<br>' +
+      '闖關、月考測驗卷、錯題複習、引導式教學、舒爾特方格、因果鏈、篇章排序都算。<br>' +
       '<b>重點看的是有幾天有練，不是總題數</b> —— ' +
       '一次做五十題再放三個禮拜，記憶效果比每天十題差很多。</p>';
   }
@@ -357,6 +368,33 @@ window.PARENT_INIT = function () {
       '第一次走掉幾分很正常 —— <b>要看的是他願不願意再走一次，第二次有沒有比較順</b>。<br>' +
       '已經走通 ' + chainRows.length + ' / ' + chainDefs.length + ' 條。' +
       '分數含連擊加成，所以連續答對的分數會比較高。</p>';
+  }
+  html += '</section>';
+
+  /* ═══════════ 二點七、篇章排序 ═══════════
+
+     這一段要看的東西又不一樣。排序有唯一解，所以「排對」本身不稀奇 ——
+     值得看的是他花了幾次、用了幾個提示。★ 代表一次就排對而且沒看提示，
+     那才表示他是真的讀出線索，不是試出來的。 */
+  html += '<section class="card"><h2>篇章排序</h2>';
+  if (!ordRows.length) {
+    html += '<p class="pt-empty">篇章排序還沒有紀錄。</p>';
+  } else {
+    html += '<div class="pt-cards">' + ordRows.map(function (r) {
+      var pct = Math.round(r.rec.best / r.max * 100);
+      return '<div class="pt-card ' + (r.rec.clean ? 'good' : '') + '">' +
+        '<b class="sm">' + pct + '%</b>' +
+        '<span>' + esc(r.o.title) + (r.rec.clean ? ' ★' : '') + '<br>' +
+        esc(r.o.genre) + '・' + esc(r.o.unit) + '・排過 ' + r.rec.plays + ' 次' +
+        '</span></div>';
+    }).join('') + '</div>';
+    var clean = ordRows.filter(function (r) { return r.rec.clean; }).length;
+    html += '<p class="pt-note" style="margin-top:.9rem">' +
+      '排序只有一種正確答案，所以「排對」不太能說明什麼 —— ' +
+      '<b>要看的是 ★ 幾篇</b>（一次就排對、而且沒用提示）。' +
+      '那表示他是讀出了關聯詞、時間詞、指示詞，不是靠試的。<br>' +
+      '排過 ' + ordRows.length + ' / ' + ordDefs.length + ' 篇，其中 ★ ' + clean + ' 篇。' +
+      '扣分來自排錯（每次 −50）和用提示（每格 −40）。</p>';
   }
   html += '</section>';
 

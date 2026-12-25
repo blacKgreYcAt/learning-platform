@@ -63,6 +63,15 @@
             '一步一步接因果，整條走完再要求用一句話收攏。' +
             '書架上的 href 直接寫 #/chain，不經過 REGISTRY_LOOKUP（它只翻 embed 的 url）。',
     },
+    order: {
+      title: '篇章排序', icon: 'assets/icon-chinese-20261104.png',
+      kind: 'native',
+      note: '2026-12-25 新增。兩層路由：#/order、#/order/<id>。' +
+            '題庫考字詞成語修辭（背得起來），這裡練篇章順序（背不起來）。' +
+            '句子打散讓他排回去，但重點是線索詞 —— 關聯詞、時間詞、指示詞。' +
+            '排錯只給方向不標答案，不然暴力重試會變成最快的解法。' +
+            '書架上的 href 直接寫 #/order，不經過 REGISTRY_LOOKUP（它只翻 embed 的 url）。',
+    },
     mathquest: {
       title: '星際數學探險', icon: 'assets/icon-mathscience-20261104.png',
       kind: 'embed', url: 'math-science-app/index.html', setup: true,

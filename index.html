@@ -46,6 +46,7 @@
      不用進 Shell.useStyles() 那一套。 -->
 <link rel="stylesheet" href="handwrite-20261224.css">
 <link rel="stylesheet" href="chain/chain-20261224.css">
+  <link rel="stylesheet" href="chinese/order-20261225.css">
 
 <!-- 畫面專用樣式。media="not all" 代表先下載、不套用，
      進到那個畫面由 Shell.useStyles() 翻成 all。
@@ -117,6 +118,8 @@
 <script src="chain/data/chain-science-5b-20261224.js"></script>
 <script src="chain/data/chain-math-5a-20261224.js"></script>
 <script src="chain/data/chain-math-5b-20261224.js"></script>
+<script src="chinese/data/order-5a-20261225.js"></script>
+<script src="chinese/data/order-5b-20261225.js"></script>
 <script src="quest/data/math-5a-kang-20261106.js"></script>
 <script src="quest/data/chinese-5a-any-20261106.js"></script>
 <script src="quest/data/science-5b-kang-20261109.js"></script>
@@ -141,6 +144,7 @@
 
 <!-- 因果鏈：全新的畫面，沒有舊主程式要包，view 自己建 DOM 自己跑。 -->
 <script src="app/view-chain-20261224.js"></script>
+<script src="app/view-order-20261225.js"></script>
 
 
 
@@ -175,6 +179,9 @@
   /* 因果鏈：挑一條、玩一條 */
   window.Router.on('/chain',     window.Views.chain);
   window.Router.on('/chain/:id', window.Views.chain);
+
+  window.Router.on('/order',     window.Views.order);
+  window.Router.on('/order/:id', window.Views.order);
 
   /* 其他那些還是 embed 的，一格一條路由。
      之後哪一格改成 native，就像上面 lesson 那樣自己接一行，別處不用動。 */
