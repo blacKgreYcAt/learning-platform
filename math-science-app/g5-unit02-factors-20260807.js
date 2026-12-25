@@ -152,6 +152,10 @@
           {
             type: 'component',
             build: () => new SortBuckets({
+              /* 這兩句本來寫死在元件裡。元件是共用的，所以現在
+                 由用它的人自己傳 —— 這一課是它原本的主人。 */
+              doneText: '全部分類正確！因數和倍數的差別你抓到了。',
+              wrongText: '不是這個籃子，再想想「誰除得盡誰」。',
               buckets: [
                 { id: 'factor', label: '🔽 是 12 的因數' },
                 { id: 'multiple', label: '🔼 是 12 的倍數' },

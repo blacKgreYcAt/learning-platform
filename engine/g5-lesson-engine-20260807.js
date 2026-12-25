@@ -1443,10 +1443,18 @@ class AreaModel {
  * 用來處理「因數」和「倍數」搞混這個最常見的卡點。
  */
 class SortBuckets {
-  constructor({ buckets, items, onSolved, wide = false }) {
+  constructor({ buckets, items, onSolved, wide = false,
+                doneText, wrongText }) {
     this.buckets = buckets;            // [{ id, label }]
     this.items = items;                // [{ text, bucket, why }]
     this.wide = wide;                  // 卡片是整句應用題時設 true，排版才不會擠成一團
+    /* 2026-12-25：這兩句原本寫死成因數倍數的說法 —— 這個元件當初是
+       替數學那一課寫的。但現在國語、社會、自然總共 56 處都在用它，
+       於是社會課把「風俗習慣／道德／法律」分類完，畫面會說
+       「因數和倍數的差別你抓到了」，丟錯籃子還會說「再想想誰除得盡誰」。
+       改成可以傳進來，預設用不綁科目的說法。 */
+    this.doneText = doneText || '全部分類正確！';
+    this.wrongText = wrongText || '不是這個籃子，再想想看。';
     this.onSolved = onSolved ?? (() => {});
     this.left = shuffle(this.items);
     this.placed = 0;
@@ -1499,12 +1507,12 @@ class SortBuckets {
       buzz(30);
       this.selected = null;
       if (this.placed === this.items.length) {
-        this.note.textContent = '全部分類正確！因數和倍數的差別你抓到了。';
+        this.note.textContent = this.doneText;
         this.onSolved();
       }
     } else {
       box.classList.add('is-wrong');
-      this.note.textContent = '不是這個籃子，再想想「誰除得盡誰」。';
+      this.note.textContent = this.wrongText;
       setTimeout(() => box.classList.remove('is-wrong'), 600);
     }
   }

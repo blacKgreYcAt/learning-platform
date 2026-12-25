@@ -20,10 +20,22 @@
   function packsNow() {
     var setup = window.StudySetup.resolve();
     var term = window.StudySetup.termCh(setup.term);
-    return (window.LESSON_PACKS || []).filter(function (p) {
-      return p.grade === setup.grade && p.term === term &&
-        (p.version === 'any' || p.version === setup.version);
-    });
+      /* 2026-12-25：原本只收「版本相符或 any」的包，結果孩子選康軒版時
+         數學整科消失 —— 數學的課本是翰林，其他科是康軒，一個版本設定
+         描述不了這種情況。
+         改成：這一科這個學期如果只有一個版本可選，那它就是唯一的答案，
+         不管設定選的是什麼都要顯示。真的有兩個版本並存時才照設定挑。 */
+      var all = window.LESSON_PACKS || [];
+      function onlyOne(p) {
+        var same = all.filter(function (q) {
+          return q.key === p.key && q.grade === p.grade && q.term === p.term;
+        });
+        return same.length === 1;
+      }
+      return all.filter(function (p) {
+        return p.grade === setup.grade && p.term === term &&
+          (p.version === 'any' || p.version === setup.version || onlyOne(p));
+      });
   }
 
   function isDone(u) {

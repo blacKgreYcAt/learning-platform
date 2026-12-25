@@ -146,9 +146,18 @@
     setup.grade + ' 年級' + term + '學期　（要換年級請回首頁）';
 
   /** 這一包是不是現在這個年級學期的？版本標 any 的四科通用。 */
+  /* 2026-12-25：原本只收「版本相符或 any」，結果選康軒版時數學整科消失 ——
+     數學課本是翰林、其他科是康軒，一個版本設定描述不了這種情況。
+     這一科這個學期只有一個版本可選時，它就是唯一答案，一定要顯示。 */
+  function onlyOne(p) {
+    return PACKS.filter(function (q) {
+      return q.key === p.key && q.grade === p.grade && q.term === p.term;
+    }).length === 1;
+  }
+
   function fits(p) {
     return p.grade === setup.grade && p.term === term &&
-      (p.version === 'any' || p.version === setup.version);
+      (p.version === 'any' || p.version === setup.version || onlyOne(p));
   }
 
   var live = PACKS.filter(fits);
