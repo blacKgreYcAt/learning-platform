@@ -19,7 +19,7 @@
  * 想要立刻生效就把下面的 CACHE 版本號往上加，舊快取會整個砍掉重來。
  */
 
-var CACHE = 'xueba-20261224-11';   /* ← 改版時把尾巴的數字加一 */
+var CACHE = 'xueba-20261224-12';   /* ← 改版時把尾巴的數字加一 */
 var PREFIX = 'xueba-';
 
 /* 開機就會用到的東西，裝好的時候先全部抓下來。
@@ -75,7 +75,7 @@ var PRECACHE = [
   '/order/data/order-science-5b-20261225.js',
   '/app/view-order-20261225.js',
   '/app/view-chain-20261224.js',
-  '/quest/data/math-5a-kang-20261106.js',
+  '/quest/data/math-5a-hanlin-20261225.js',
   '/quest/data/chinese-5a-any-20261106.js',
   '/quest/data/science-5b-kang-20261109.js',
   '/quest/data/social-5b-kang-20261109.js',
