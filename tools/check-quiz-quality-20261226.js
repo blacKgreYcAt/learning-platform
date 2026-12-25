@@ -40,6 +40,42 @@ const REVIEWED = {
     '一題問對角、一題問對邊，是兩個不同的性質，只是答案都叫「相等」。',
   'math-5a-kang/平行四邊形與三角形的面積/6+7':
     '一題平行四邊形、一題三角形，倒推公式不同（要不要乘 2），不算重複。',
+  'math-5a-han/認識因數/8':
+    '正解「兩者都不是」，說明當然要同時提到質數和合數。子字串誤判。',
+  'math-5a-kang/質數與合數/5': '同上。',
+  'math-5a-han/角錐與圓錐/5':
+    '問底面（圓形），說明順帶講側面攤開是扇形。對照，不是矛盾。',
+  'math-5a-han/通分與分數大小比較/4':
+    '正解「一樣大」，說明當然要寫出 1/4 和 2/8 兩個分數。',
+  'math-5a-kang/通分與比大小/4': '同上。',
+  'math-5a-han/三角形的面積/10':
+    '正解 2 倍，說明拿「兩個都變才是 4 倍」當對照。對的。',
+  'math-5a-kang/線對稱圖形/9':
+    '正解 1 條，說明拿「正三角形才有 3 條」當對照。對的。',
+  'math-5b-han/認識線對稱與對稱點、對稱邊/9': '同上。',
+  'math-5b-han/億以上的大數/9':
+    '正解 1 億，說明拿 99999999 當對照說明它比較小。對的。',
+  'math-5b-han/長方體與正方體的體積/1':
+    '「長乘寬」是正解「長乘寬高」的子字串，純粹是比對方式造成的。',
+  'math-5b-kang/長方體與正方體的體積/1': '同上。',
+  'math-5b-han/觀察表面積/7':
+    '正解「變大」，說明拿「體積則不變」當對照。對的。',
+  'science-5a-kang/空氣與燃燒有什麼關係/5':
+    '「助燃」是正解「不助燃而且比空氣重」的子字串。',
+  'science-5b-kang/熱是如何傳播/6':
+    '正解「鐵」，說明拿木頭塑膠當不良導體的對照。對的。',
+  'science-4b-any/力的特性/6':
+    '正解「以上都是」，說明當然要列出各個選項。',
+  'science-4b-any/連通管現象/7':
+    '說明用「重量」解釋壓力平衡，講的是同一件事。',
+  'science-4b-any/能源轉換/3':
+    '「電池」是正解「太陽能電池板將光轉為電」的子字串。',
+  'chinese-5a-any/成語用得對不對#1+成語用得對不對#2':
+    '同一課裡三題共用題幹「下列哪一句的成語用得正確？」，但選項完全不同，'
+    + '是這個題型本來的樣子。',
+  'chinese-5a-any/成語用得對不對#1+成語用得對不對#8': '同上。',
+  'math-5b-han/億以上的大數#9+多位小數#3':
+    '題幹都是「下列哪一個數最大？」，但一題比整數、一題比小數，選項完全不同。',
 };
 
 const problems = [];
@@ -50,10 +86,12 @@ const add = (kind, bank, lesson, key, msg) =>
 function consistency(bank, lesson, q, i) {
   const right = q.choices[q.correct];
   const ex = q.explain || '';
-  if (right.length <= 2) return;              /* 太短的選項會誤判 */
   if (ex.includes(right)) return;             /* 有提到正解，沒問題 */
+  /* 門檻一度設成「超過 3 個字」，結果「7 種」這種三個字的選項被濾掉，
+     漏抓了「30 枝筆」那一題 —— 說明寫 7 種、答案卻標 6 種。
+     改成 1 個字以上，誤報交給 REVIEWED 白名單處理。 */
   const hit = q.choices
-    .filter((c, k) => k !== q.correct && c.length > 3 && ex.includes(c));
+    .filter((c, k) => k !== q.correct && c.length > 1 && ex.includes(c));
   if (hit.length) {
     add('說明矛盾', bank, lesson, bank + '/' + lesson + '/' + (i + 1),
       '第 ' + (i + 1) + ' 題「' + q.q + '」標為「' + right +
@@ -62,7 +100,9 @@ function consistency(bank, lesson, q, i) {
 }
 
 /* ── 2 同一課內實質重複 ─────────────────────────────── */
-const strip = (s) => s.replace(/[　\s，。？、「」（）()]/g, '');
+/* 括號不能去。去掉之後「3 + 4 × 5」和「(3 + 4) × 5」會變成同一題，
+   那是兩題在考相反的事情。 */
+const strip = (s) => s.replace(/[　\s，。？、「」]/g, '');
 /* 去掉數字「和運算符號」。「5/6 − 1/3 等於多少」和「3/8 + 1/8 等於多少」
    去乾淨之後都只剩「等於多少」，就認得出是同型練習題了。 */
 const bare = (s) => strip(s).replace(/[0-9０-９.\/+\-−×÷]/g, '');
@@ -95,6 +135,26 @@ function dupes(bank, lesson, quiz) {
       }
     }
   }
+}
+
+/* ── 2b 同一單元內跨課重複 ──────────────────────────
+   「畫線對稱圖形」整整五題和隔壁的「認識線對稱」一模一樣。
+   只看單課內部的話完全抓不到，但孩子是一課一課接著做的。 */
+function crossLesson(bank, unit) {
+  const seen = {};
+  unit.lessons.forEach((l, li) => {
+    l.quiz.forEach((q, i) => {
+      const k = strip(q.q);
+      if (seen[k]) {
+        add('跨課重複', bank, unit.name,
+          bank + '/' + seen[k].l + '#' + seen[k].i + '+' + l.name + '#' + (i + 1),
+          '「' + seen[k].l + '」第 ' + seen[k].i + ' 題和「' + l.name +
+          '」第 ' + (i + 1) + ' 題完全一樣：' + q.q);
+      } else {
+        seen[k] = { l: l.name, i: i + 1 };
+      }
+    });
+  });
 }
 
 /* ── 3 可機算的數學題 ───────────────────────────────── */
@@ -134,13 +194,16 @@ function solve(bank, lesson, q, i) {
 /* ── 跑 ─────────────────────────────────────────────── */
 let total = 0;
 for (const [bank, b] of Object.entries(BANKS)) {
-  for (const u of b.units) for (const l of u.lessons) {
+  for (const u of b.units) {
+    crossLesson(bank, u);
+    for (const l of u.lessons) {
     dupes(bank, l.name, l.quiz);
     l.quiz.forEach((q, i) => {
       total++;
       consistency(bank, l.name, q, i);
       if (b.subjectKey === 'math') solve(bank, l.name, q, i);
     });
+    }
   }
 }
 
