@@ -119,7 +119,13 @@
 <script src="data/social-5b-kang-20261109.js"></script>
 <script src="data/chinese-5b-20261110.js"></script>
 <script src="data/math-5b-kang-20261223.js"></script>
-<script src="data/math-5a-merge-20261223.js"></script>
+<!-- 2026-12-25 確認課本是翰林。math-5a-merge 是照康軒排的，
+     會把折線圖、乘以幾分之一、扇形標成「課本沒有」—— 那是錯的。
+     改成下面三支，順序和主殼 index.html 一致。
+     五上要排在五下前面：五上會把三課交給 window.G5_FROM_5A。 -->
+<script src="data/math-5a-hanlin-20261225.js"></script>
+<script src="data/math-5b-units-hanlin-20261225.js"></script>
+<script src="data/math-5b-hanlin-20261225.js"></script>
 
 <script>
 'use strict';

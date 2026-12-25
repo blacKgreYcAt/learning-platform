@@ -73,12 +73,19 @@
 <script src="chain/data/chain-science-5b-20261224.js"></script>
 <script src="chain/data/chain-math-5a-20261225.js"></script>
 <script src="chain/data/chain-math-5b-20261225.js"></script>
+<!-- 2026-12-26 新增的六支鏈，家長頁也要載，不然進度會少算 -->
+<script src="chain/data/chain-math-5a-more-20261226.js"></script>
+<script src="chain/data/chain-math-5b-more-20261226.js"></script>
+<script src="chain/data/chain-chinese-5a-20261226.js"></script>
+<script src="chain/data/chain-chinese-5b-20261226.js"></script>
+<script src="chain/data/chain-social-5a-more-20261226.js"></script>
+<script src="chain/data/chain-social-5b-20261226.js"></script>
 <script src="order/data/order-chinese-5a-20261225.js"></script>
 <script src="order/data/order-chinese-5b-20261225.js"></script>
 <script src="order/data/order-social-5a-20261225.js"></script>
 <script src="order/data/order-science-5a-20261225.js"></script>
 <script src="order/data/order-science-5b-20261225.js"></script>
-<script src="quest/data/math-5a-hanlin-20261225.js"></script>
+<script src="quest/data/math-5a-hanlin-20261226.js"></script>
 <script src="quest/data/chinese-5a-any-20261106.js"></script>
 <script src="quest/data/science-5b-kang-20261109.js"></script>
 <script src="quest/data/social-5b-kang-20261109.js"></script>
@@ -93,6 +100,22 @@
   真正的互動元件不需要 —— build() 在這一頁永遠不會被呼叫。
 -->
 <script>window.G5 = window.G5 || {};</script>
+<!-- 2026-12-26 家長頁一直沒載星際數學探險，所以五上數學教學
+     被算成 3 單元（實際 10 個）。引擎和十支單元補上，
+     順序和主殼 index.html 一致：引擎 → 單元 → 排序檔。 -->
+<script src="engine/g5-lesson-engine-20260807.js"></script>
+<script src="engine/g5-widgets-20261109.js"></script>
+<script src="engine/g5-widgets-5b-20261109.js"></script>
+<script src="math-science-app/g5-unit01-linechart-20260807.js"></script>
+<script src="math-science-app/g5-unit02-factors-20260807.js"></script>
+<script src="math-science-app/g5-unit03-plane-20260808.js"></script>
+<script src="math-science-app/g5-unit04-common-20260807.js"></script>
+<script src="math-science-app/g5-unit05-solids-20260808.js"></script>
+<script src="math-science-app/g5-unit06-operations-20260807.js"></script>
+<script src="math-science-app/g5-unit07-fractions-20260807.js"></script>
+<script src="math-science-app/g5-unit08-area-20260808.js"></script>
+<script src="math-science-app/g5-unit09-multiply-20260807.js"></script>
+<script src="math-science-app/g5-unit10-sector-20260808.js"></script>
 <script src="lesson/data/math-5a-kang-20261109.js"></script>
 <script src="lesson/data/science-5a-kang-20261109.js"></script>
 <script src="lesson/data/social-5a-kang-20261224.js"></script>
@@ -101,6 +124,10 @@
 <script src="lesson/data/social-5b-kang-20261109.js"></script>
 <script src="lesson/data/chinese-5b-20261110.js"></script>
 <script src="lesson/data/math-5b-kang-20261223.js"></script>
+<!-- 翰林排序，和主殼一致。五上要在五下前面（G5_FROM_5A）-->
+<script src="lesson/data/math-5a-hanlin-20261225.js"></script>
+<script src="lesson/data/math-5b-units-hanlin-20261225.js"></script>
+<script src="lesson/data/math-5b-hanlin-20261225.js"></script>
 
 <!-- 主程式抽成外部檔，殼裡的家長檢視跟這一頁用同一份。 -->
 <script src="parent-core-20261223.js"></script>
