@@ -210,7 +210,7 @@ window.SHELF = {
           icon: 'assets/icon-compass-20261106.png',
           // 闖關站看得懂 ?g/?t/?v，首頁把選好的設定直接帶過去
           carriesSetup: true,
-          grades: { '5-1': '290 題・翰林版', '5-2': '260 題・翰林版' },
+          grades: { '5-1': '330 題・翰林版', '5-2': '260 題・翰林版' },
           tag: '題庫',
         },
       ],

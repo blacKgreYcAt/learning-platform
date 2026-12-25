@@ -281,11 +281,11 @@ window.CHAINS.push.apply(window.CHAINS, [
     },
   },
 
-  /* ── 四則運算 ── */
+  /* ── 整數四則運算 ── */
   {
     id: 'math5a-order',
     subject: '數學', subjectKey: 'math', grade: 5, term: '上',
-    unit: '四則運算', icon: '🥖',
+    unit: '整數四則運算', icon: '🥖',
     title: '為什麼要先乘除後加減',
     start: '買 1 瓶 50 元的牛奶，再買 3 個 20 元的麵包，算式寫成 50 ＋ 3 × 20',
     steps: [

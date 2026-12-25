@@ -60,6 +60,7 @@ VIEWS = {
         'engine/g5-teacher-20261106.css',
         'lesson/lesson-shell-20261109.css',
         'lesson/lesson-5b-20261109.css',
+        'lesson/lesson-place-20261225.css',
     ],
     'quest': [
         'splat-apps-20261104.css',

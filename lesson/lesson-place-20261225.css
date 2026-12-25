@@ -1,0 +1,141 @@
+/* 位值表 —— 翰林五下單元 1「數的十進位結構」用（2026-12-25）
+ *
+ * 為什麼要自己做一個，不用現成元件：
+ * 這個單元的重點是「每往左一格，值變成十倍」。那是一個橫向的、
+ * 有順序的關係，而且小數點兩邊要對齊才看得出對稱。
+ * 現有的元件沒有一個能表達「一排格子，位子本身有意義」這件事 ——
+ * 排成直的就等於把這個單元要教的事情整個拆掉。
+ *
+ * 這一支會被 tools/scope-css-20261225.py 加上 [data-screen="lesson"] 範圍，
+ * 和其他引導式教學的樣式一起產生 app/view-lesson-20261225.css。
+ * 不要直接改產生出來的那一支。
+ */
+
+.place-row {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 14px 0;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.place-cell {
+  flex: 0 0 auto;
+  min-width: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card-glass);
+}
+
+.place-digit {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+  min-height: 1.3em;
+}
+
+.place-name {
+  font-size: .72rem;
+  color: var(--text-dim);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* 小數點那一格：不是位值，只是標出個位在哪裡，所以不畫框。 */
+.place-cell.is-point {
+  min-width: 20px;
+  padding-inline: 0;
+  border-color: transparent;
+  background: none;
+}
+
+.place-cell.is-point .place-digit {
+  font-size: 1.6rem;
+  color: var(--amber);
+}
+
+/* 正在講的那一格 */
+.place-cell.is-on {
+  border-color: var(--cyan);
+  background: rgba(56, 232, 255, .14);
+}
+
+.place-cell.is-on .place-digit { color: var(--cyan); }
+
+/* 小數點那一格被標起來時，仍然不要畫框 —— is-on 原本會把框和底色
+   加回去，看起來就變成一顆方塊，不像小數點了。只換顏色就好。 */
+.place-cell.is-point.is-on {
+  border-color: transparent;
+  background: none;
+}
+
+.place-cell.is-point.is-on .place-digit {
+  color: var(--cyan);
+  text-shadow: 0 0 8px rgba(56, 232, 255, .7);
+}
+
+/* 手機：格子縮一點，還是維持橫排 —— 橫排才看得出「往左一格」。 */
+@media (max-width: 520px) {
+  .place-row { justify-content: flex-start; gap: 3px; }
+  .place-cell { min-width: 46px; padding: 6px 4px; }
+  .place-digit { font-size: 1rem; }
+  .place-name { font-size: .64rem; }
+}
+
+/* 邊長／表面積／體積對照表 —— 翰林五下單元 9「表面積」用。
+   三列要同時看得到，因為這一段的重點是「兩欄成長的速度不一樣」，
+   一次只給一列就看不出那件事。 */
+
+.scale-table {
+  display: grid;
+  gap: 2px;
+  margin: 14px auto;
+  max-width: 420px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.scale-row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1.4fr;
+  gap: 2px;
+  background: var(--card-glass);
+}
+
+.scale-row > span {
+  padding: 8px 10px;
+  font-size: .92rem;
+  color: var(--text);
+  text-align: right;
+}
+
+.scale-row > span:first-child {
+  text-align: left;
+  color: var(--text-dim);
+}
+
+.scale-row.is-head > span {
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: .04em;
+  border-bottom: 1px solid var(--line);
+}
+
+.scale-row:not(.is-head) > span:nth-child(2) { color: var(--cyan); }
+.scale-row:not(.is-head) > span:nth-child(3) { color: var(--amber); }
+
+@media (max-width: 420px) {
+  .scale-row > span { padding: 6px 7px; font-size: .84rem; }
+}
