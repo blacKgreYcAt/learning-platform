@@ -132,7 +132,7 @@ window.SHELF = {
           desc: '不是背名詞，是一步一步問「然後呢」，把事情串成一條線',
           href: '#/chain',
           icon: 'assets/icon-social-20261104.png',
-          grades: { '5-1': '10 條・康軒版' },
+          grades: { '5-1': '10 條・康軒版', '5-2': '8 條・康軒版' },
           tag: '遊戲',
         },
         {
