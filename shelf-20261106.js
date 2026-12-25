@@ -132,7 +132,7 @@ window.SHELF = {
           desc: '不是背名詞，是一步一步問「然後呢」，把事情串成一條線',
           href: '#/chain',
           icon: 'assets/icon-social-20261104.png',
-          grades: { '5-1': '8 條・康軒版' },
+          grades: { '5-1': '10 條・康軒版' },
           tag: '遊戲',
         },
         {
@@ -173,7 +173,7 @@ window.SHELF = {
           href: '#/chain',
           icon: 'assets/icon-mathscience-20261104.png',
           // 2026-12-25：數學課本確認是翰林，這兩份已經照翰林十個單元重排過了。
-          grades: { '5-1': '24 條・翰林版', '5-2': '15 條・翰林版' },
+          grades: { '5-1': '24 條・翰林版', '5-2': '21 條・翰林版' },
           tag: '遊戲',
         },
         {
@@ -234,7 +234,7 @@ window.SHELF = {
           desc: '字為什麼長這樣、成語當初在講什麼事、這樣寫為什麼有用',
           href: '#/chain',
           icon: 'assets/icon-chinese-20261104.png',
-          grades: { '5-1': '8 條・各版本通用' },
+          grades: { '5-1': '8 條・各版本通用', '5-2': '8 條・各版本通用' },
           tag: '遊戲',
         },
         {
