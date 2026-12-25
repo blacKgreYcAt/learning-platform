@@ -54,6 +54,14 @@ window.SHELF = {
           tag: '教學',
         },
         {
+          title: '篇章排序',
+          desc: '把一段說明文打散再排回去，練的是讀懂說明文怎麼鋪陳',
+          href: '#/order',
+          icon: 'assets/icon-natural-20261104.png',
+          grades: { '5-1': '6 篇・康軒版', '5-2': '6 篇・康軒版' },
+          tag: '遊戲',
+        },
+        {
           title: '因果鏈',
           desc: '不是背結論，是一步一步推：為什麼夏天白天長、為什麼鐵船會浮',
           href: '#/chain',
@@ -110,6 +118,14 @@ window.SHELF = {
           carriesSetup: true,
           grades: { '5-1': '5 個單元・康軒版', '5-2': '4 個單元・康軒版' },
           tag: '教學',
+        },
+        {
+          title: '篇章排序',
+          desc: '把一段說明文打散再排回去 —— 用讀文章的方式再走一次因果',
+          href: '#/order',
+          icon: 'assets/icon-social-20261104.png',
+          grades: { '5-1': '6 篇・康軒版' },
+          tag: '遊戲',
         },
         {
           title: '因果鏈',

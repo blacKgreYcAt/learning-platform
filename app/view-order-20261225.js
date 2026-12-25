@@ -128,17 +128,34 @@
 
     var saved = readAll();
 
-    /* 照線索類型分組，順序照資料檔出現的順序 */
-    var order = [], groups = {};
+    /* 先照科目分組，科目裡面再照線索類型分；順序都照資料檔出現的順序。
+       只有一個科目的時候不印科目標題 —— 那是多餘的一層。 */
+    var subjects = [], bySubject = {};
     list.forEach(function (s) {
-      if (!groups[s.unit]) { groups[s.unit] = []; order.push(s.unit); }
-      groups[s.unit].push(s);
+      var sj = s.subject || '其他';
+      if (!bySubject[sj]) { bySubject[sj] = { order: [], groups: {} }; subjects.push(sj); }
+      var g = bySubject[sj];
+      if (!g.groups[s.unit]) { g.groups[s.unit] = []; g.order.push(s.unit); }
+      g.groups[s.unit].push(s);
+    });
+    var manySubjects = subjects.length > 1;
+
+    subjects.forEach(function (subject) {
+      var g = bySubject[subject];
+      if (manySubjects) {
+        var cnt = g.order.reduce(function (a, u) { return a + g.groups[u].length; }, 0);
+        var head2 = el('h2', 'po-subject');
+        head2.innerHTML = esc(subject) + '<span class="po-subject-n">' + cnt + ' 篇</span>';
+        wrap.append(head2);
+      }
+      renderUnits(g, manySubjects);
     });
 
-    order.forEach(function (unit) {
-      wrap.append(el('h2', 'po-unit', unit));
+    function renderUnits(g, nested) {
+      g.order.forEach(function (unit) {
+      wrap.append(el('h3', 'po-unit' + (nested ? ' is-sub' : ''), unit));
       var grid = el('div', 'po-grid');
-      groups[unit].forEach(function (s) {
+      g.groups[unit].forEach(function (s) {
         var rec = saved[s.id];
         var card = el('button', 'po-card' + (rec && rec.done ? ' is-done' : ''));
         card.type = 'button';
@@ -159,7 +176,8 @@
         grid.append(card);
       });
       wrap.append(grid);
-    });
+      });
+    }
 
     var foot = el('p', 'po-foot');
     foot.textContent = '★ 是一次就排對、而且沒有用提示。';
