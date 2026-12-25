@@ -1,0 +1,77 @@
+/* 自動產生，不要手改 —— 改來源檔再跑 tools/scope-css-20261225.py。
+ *
+ * 畫面：parent
+ * 來源：
+ *   parent-20261223.css
+ *
+ * 每一條選擇器都加了 :where([data-screen="parent"])，所以這一份只會在那個畫面裡生效，
+ * 可以無條件載入，不需要 Shell.useStyles() 開關。
+ * :root / html / body 都收斂成那個容器本身。
+ */
+
+
+/* ══════ parent-20261223.css ══════ */
+/* 家長檢視樣式（2026-12-23 從 parent-20261110.html 的 <style> 抽出）
+ * 內容一字未改。整站單一 HTML 之後，畫面專用的樣式要能被
+ * Shell.useStyles() 一個一個開關，所以不能再留在 HTML 裡。
+ */
+
+  :where([data-screen="parent"]) .pt-back { display:inline-block; margin-bottom:1rem; }
+  :where([data-screen="parent"]) .pt-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:.7rem; margin:1rem 0 1.6rem; }
+  :where([data-screen="parent"]) .pt-card { background:rgba(255,255,255,.04); border:2px solid rgba(255,255,255,.12);
+    border-radius:12px; padding:.85rem .9rem; text-align:center; }
+  :where([data-screen="parent"]) .pt-card b { display:block; font-size:1.9rem; font-weight:900; line-height:1.1;
+    font-variant-numeric:tabular-nums; }
+  :where([data-screen="parent"]) .pt-card b.sm { font-size:1.25rem; padding:.3rem 0; white-space:nowrap; }
+  :where([data-screen="parent"]) .pt-card span { display:block; margin-top:.25rem; font-size:.82rem; color:var(--text-dim); }
+  :where([data-screen="parent"]) .pt-card.good b { color:var(--green); }
+  :where([data-screen="parent"]) .pt-card.warn b { color:var(--amber); }
+
+  /* 各科一列：科目名 + 進度條 + 正確率 */
+  :where([data-screen="parent"]) .pt-sub { margin:.55rem 0; }
+  :where([data-screen="parent"]) .pt-sub-top { display:flex; align-items:baseline; gap:.5rem; font-size:.95rem; }
+  :where([data-screen="parent"]) .pt-sub-name { font-weight:900; }
+  :where([data-screen="parent"]) .pt-sub-meta { margin-left:auto; color:var(--text-dim); font-size:.84rem;
+    font-variant-numeric:tabular-nums; }
+  :where([data-screen="parent"]) .pt-bar { height:.8rem; border-radius:99px; background:rgba(255,255,255,.06);
+    overflow:hidden; margin-top:.35rem; display:flex; }
+  :where([data-screen="parent"]) .pt-bar i { display:block; height:100%; }
+  :where([data-screen="parent"]) .pt-bar .hi { background:var(--green); }
+  :where([data-screen="parent"]) .pt-bar .mid { background:var(--amber); }
+  :where([data-screen="parent"]) .pt-bar .lo { background:var(--red); }
+
+  /* 清單：卡關題目、我不懂、低分的課 */
+  :where([data-screen="parent"]) .pt-list { margin:.6rem 0 0; }
+  :where([data-screen="parent"]) .pt-item { background:rgba(255,255,255,.03); border-left:4px solid rgba(255,255,255,.18);
+    border-radius:0 10px 10px 0; padding:.7rem .85rem; margin:.5rem 0; }
+  :where([data-screen="parent"]) .pt-item.hot { border-left-color:var(--red); }
+  :where([data-screen="parent"]) .pt-item.warm { border-left-color:var(--amber); }
+  :where([data-screen="parent"]) .pt-item-q { font-weight:800; line-height:1.5; }
+  :where([data-screen="parent"]) .pt-item-m { margin-top:.3rem; font-size:.82rem; color:var(--text-dim); }
+  :where([data-screen="parent"]) .pt-item-m b { color:var(--amber); font-weight:800; }
+  :where([data-screen="parent"]) .pt-item-m b.bad { color:var(--red); }
+
+  /* 兩週長條圖 */
+  :where([data-screen="parent"]) .pt-days { display:flex; gap:.3rem; align-items:flex-end; margin-top:1rem; }
+  :where([data-screen="parent"]) .pt-day { flex:1; display:flex; flex-direction:column; align-items:center; gap:.3rem;
+    cursor:default; }
+  :where([data-screen="parent"]) .pt-day-bar { width:100%; height:68px; background:rgba(255,255,255,.05);
+    border-radius:5px; display:flex; align-items:flex-end; overflow:hidden; }
+  :where([data-screen="parent"]) .pt-day-bar i { display:block; width:100%; background:var(--cyan); border-radius:5px; }
+  :where([data-screen="parent"]) .pt-day-l { font-size:.7rem; color:var(--text-dim); }
+  :where([data-screen="parent"]) .pt-day-n { font-size:.68rem; font-weight:800; color:var(--text-dim);
+    font-variant-numeric:tabular-nums; min-height:1em; line-height:1; }
+
+  :where([data-screen="parent"]) .pt-note { font-size:.86rem; color:var(--text-dim); line-height:1.7; }
+  :where([data-screen="parent"]) .pt-empty { color:var(--text-dim); font-size:.9rem; }
+  :where([data-screen="parent"]) .pt-howto li { margin:.45rem 0; line-height:1.65; }
+  :where([data-screen="parent"]) .pt-warn { border-left:4px solid var(--amber); background:rgba(255,200,60,.07);
+    border-radius:0 10px 10px 0; padding:.8rem .95rem; font-size:.88rem; line-height:1.7; }
+  @media (max-width:480px) {
+    :where([data-screen="parent"]) .pt-cards { grid-template-columns:repeat(2,1fr); gap:.5rem; }
+    :where([data-screen="parent"]) .pt-card { padding:.65rem .4rem; }
+    :where([data-screen="parent"]) .pt-card b { font-size:1.55rem; }
+    :where([data-screen="parent"]) .pt-card span { font-size:.75rem; }
+    :where([data-screen="parent"]) .pt-sub-meta { font-size:.78rem; }
+  }

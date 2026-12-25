@@ -16,9 +16,13 @@ const ORIGIN = 'https://x.test';
 /* 版本號從 SW 檔案讀，不要寫死 —— 不然每次改版測試就假性失敗 */
 const SW_SRC = fs.readFileSync('sw-20261224.js', 'utf8');
 const CACHE_NAME = SW_SRC.match(/var CACHE = '([^']+)'/)[1];
-/* 預快取筆數也從檔案推，不要寫死 —— 每加一個資源測試就會假性失敗 */
+/* 預快取筆數也從檔案推，不要寫死 —— 每加一個資源測試就會假性失敗。
+   2026-12-25：原本是數「非空白行」，陣列裡一加註解就會多算。
+   改成只數真的有帶路徑字串的行。 */
 const PRECACHE_N = SW_SRC.match(/var PRECACHE = \[\n([\s\S]*?)\n\];/)[1]
-  .split('\n').filter(l => l.trim()).length;
+  .split('\n')
+  .filter(l => /'[^']+'/.test(l))
+  .length;
 
 /* ── 假的 Cache / CacheStorage ───────────────────── */
 class FakeCache {

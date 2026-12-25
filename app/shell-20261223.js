@@ -87,19 +87,19 @@
 
     host: function () { return host; },
 
-    /* 每個畫面自己的樣式。
-       为什麼要這個：引擎那兩支 CSS（g5-styles、g5-splat-theme）各自定了一整組
-       :root 變數，還會設 body 背景和 body::before 的網點。整站只剩一個
-       HTML 之後，把它們無條件載進來會直接打到首頁。
+    /* 標記現在是哪個畫面。
 
-       做法：所有畫面的 CSS 一開始就寫在 <head>，但帶 media="not all"，
-       瀏覽器會下載、解析，就是不套用。進到那個畫面再翻成 "all"。
-       比起動態插拔 <link>：不會白一下，也不會重新下載。
-       階段 4 把 25 支 CSS 收斂成一套 token 之後，這一層就可以拿掉。 */
+       2026-12-25（階段 4b）之前這裡做的是另一件事：所有畫面的 CSS 都帶
+       media="not all" 掛在 <head>，進到某個畫面才把它翻成 all。能動，但很脆 ——
+       只要哪個 view 忘了傳 styles，畫面就會穿著上一個 view 的衣服。
+
+       現在改成那四份 CSS 自己帶範圍（每條選擇器前面都有 [data-screen="x"]），
+       無條件載入也不會互相打架。這裡只要把名字寫到容器上就好。
+       名字沿用原本的 styles 參數，所以各個 view 一行都不用改；
+       新寫的畫面傳空字串，代表「我不需要任何舊樣式」。 */
     useStyles: function (name) {
-      document.querySelectorAll('link[data-view]').forEach(function (l) {
-        l.media = (l.getAttribute('data-view') === name) ? 'all' : 'not all';
-      });
+      if (name) host.setAttribute('data-screen', name);
+      else host.removeAttribute('data-screen');
     },
 
     refreshChip: refreshChip,

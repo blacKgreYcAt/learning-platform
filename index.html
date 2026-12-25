@@ -48,20 +48,15 @@
 <link rel="stylesheet" href="chain/chain-20261224.css">
   <link rel="stylesheet" href="order/order-20261225.css">
 
-<!-- 畫面專用樣式。media="not all" 代表先下載、不套用，
-     進到那個畫面由 Shell.useStyles() 翻成 all。
-     引擎那兩支 CSS 各自定了一整組 :root 變數，還會設 body 背景，
-     無條件載進來會直接打到首頁。 -->
-<link rel="stylesheet" href="engine/g5-styles-20260807.css"      data-view="lesson" media="not all">
-<link rel="stylesheet" href="engine/g5-splat-theme-20261104.css" data-view="lesson" media="not all">
-<link rel="stylesheet" href="engine/g5-teacher-20261106.css"     data-view="lesson" media="not all">
-<link rel="stylesheet" href="lesson/lesson-shell-20261109.css"   data-view="lesson" media="not all">
-<link rel="stylesheet" href="lesson/lesson-5b-20261109.css"      data-view="lesson" media="not all">
-<link rel="stylesheet" href="splat-apps-20261104.css"            data-view="quest"  media="not all">
-<link rel="stylesheet" href="quest/quest-20261223.css"           data-view="quest"  media="not all">
-<link rel="stylesheet" href="quest/teach-link-20261109.css"      data-view="quest"  media="not all">
-<link rel="stylesheet" href="mindmap/mindmap-20261109.css"       data-view="mindmap" media="not all">
-<link rel="stylesheet" href="parent-20261223.css"                data-view="parent"  media="not all">
+<!-- 畫面專用樣式（2026-12-25 階段 4b）。
+     每一條選擇器都加了 [data-screen="<畫面>"]，所以無條件載入也不會互相打架，
+     也不會打到首頁 —— 殼在 Shell.show() 把 data-screen 設在 #view-host 上。
+     這四份是 tools/scope-css-20261225.py 從原始檔產生的，不要手改；
+     要改外觀請改來源檔（檔頭有列）再重跑那支程式。 -->
+<link rel="stylesheet" href="app/view-lesson-20261225.css">
+<link rel="stylesheet" href="app/view-quest-20261225.css">
+<link rel="stylesheet" href="app/view-mindmap-20261225.css">
+<link rel="stylesheet" href="app/view-parent-20261225.css">
 </head>
 <body>
 

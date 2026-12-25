@@ -1,0 +1,542 @@
+/* 自動產生，不要手改 —— 改來源檔再跑 tools/scope-css-20261225.py。
+ *
+ * 畫面：quest
+ * 來源：
+ *   splat-apps-20261104.css
+ *   quest/quest-20261223.css
+ *   quest/teach-link-20261109.css
+ *
+ * 每一條選擇器都加了 :where([data-screen="quest"])，所以這一份只會在那個畫面裡生效，
+ * 可以無條件載入，不需要 Shell.useStyles() 開關。
+ * :root / html / body 都收斂成那個容器本身。
+ */
+
+
+/* ══════ splat-apps-20261104.css ══════ */
+/* ═══════════════════════════════════════════════════════════
+   靜態 App 共用 — 墨水風橋接層（2026-11-04）
+
+   適用：國語閣樓、自然科學、社會、能源實驗室、舒爾特方格
+   載入順序：各 App 內嵌 <style> → splat-core-20261104.css → 本檔。
+
+   這 5 支是同一套模板長出來的，class 命名重疊度很高
+   （.mission-card .chapter-card .quiz-choice .home-title .back-btn …），
+   所以一份就能涵蓋。自然科與社會科的 class 甚至完全相同。
+
+   共用核心只換顏色；本檔負責「質感」——粗描邊、利角、
+   不模糊的錯位陰影、歪斜、平塗。
+
+   首頁和數學 App 不載入本檔，它們各有自己的橋接層。
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── 先修一個既有的版面問題 ─────────────────────── */
+/* .screen 是 display:flex + justify-content:center + overflow:auto。
+   內容比容器高的時候，溢出的部分會跑到「捲動起點之上」，捲不到，
+   標題就這樣被切掉——舒爾特在 1100×1000 下實測，不套主題也會切（-34px）。
+   本主題的粗描邊讓內容再高一點，會把問題放大，所以一併修掉。
+   safe center：一旦溢出就自動退回靠上對齊，全部內容都捲得到。
+   不支援 safe 的舊瀏覽器會整條忽略，維持原本行為，不會更糟。 */
+:where([data-screen="quest"]) .screen,
+:where([data-screen="quest"]) .game-screen,
+:where([data-screen="quest"]) .home-page,
+:where([data-screen="quest"]) .lessons-page,
+:where([data-screen="quest"]) .question-page,
+:where([data-screen="quest"]) .results-page {
+  justify-content: safe center;
+}
+
+/* ── 標題：粗、不發光 ───────────────────────────── */
+:where([data-screen="quest"]) .home-title,
+:where([data-screen="quest"]) .game-title,
+:where([data-screen="quest"]) .page-title,
+:where([data-screen="quest"]) .chapter-title-large,
+:where([data-screen="quest"]) .results-title,
+:where([data-screen="quest"]) .completion-title,
+:where([data-screen="quest"]) .celeb-title,
+:where([data-screen="quest"]) .achievements-title {
+  font-weight: 900 !important;
+  letter-spacing: .01em;
+  text-shadow: none !important;
+}
+
+:where([data-screen="quest"]) .home-label,
+:where([data-screen="quest"]) .game-label,
+:where([data-screen="quest"]) .chapter-label,
+:where([data-screen="quest"]) .page-subtitle,
+:where([data-screen="quest"]) .home-sub {
+  letter-spacing: .1em;
+}
+
+/* ── 小標籤：方形貼紙，微歪 ─────────────────────── */
+/* .card-spec / .game-spec 看名字像標籤，其實是整行寬的規格說明
+   （舒爾特的「3 × 3 (1-9)」），加外框會變得像輸入欄位，所以不列入。 */
+:where([data-screen="quest"]) .chapter-label,
+:where([data-screen="quest"]) .game-label,
+:where([data-screen="quest"]) .home-label,
+:where([data-screen="quest"]) .lesson-type-badge,
+:where([data-screen="quest"]) .badge-item,
+:where([data-screen="quest"]) .badge {
+  border-radius: 4px !important;
+  border: 2px solid currentColor !important;
+  font-weight: 700;
+  transform: rotate(-2deg);
+}
+
+/* ── 卡片：粗框、利角、錯位陰影、交錯歪斜 ───────── */
+/* 用 :not(:hover) / :hover 兩段互斥規則，各自把 transform 寫完整。
+   這些 App 的 hover 多半自己也寫了 transform，疊加是做不到的
+   （transform 是整組取代，不是累加），分開寫才不會互相抵消。 */
+:where([data-screen="quest"]) .chapter-card,
+:where([data-screen="quest"]) .mission-card,
+:where([data-screen="quest"]) .lesson-card,
+:where([data-screen="quest"]) .difficulty-card,
+:where([data-screen="quest"]) .fg-card {
+  border-radius: 10px !important;
+  border: 3px solid rgba(22,208,240,.30) !important;
+  box-shadow: 5px 5px 0 rgba(255,122,26,.24) !important;
+  transition: transform .18s, box-shadow .18s, border-color .18s !important;
+}
+:where([data-screen="quest"]) .chapter-card:not(:hover),
+:where([data-screen="quest"]) .mission-card:not(:hover),
+:where([data-screen="quest"]) .lesson-card:not(:hover),
+:where([data-screen="quest"]) .difficulty-card:not(:hover),
+:where([data-screen="quest"]) .fg-card:not(:hover) { transform: rotate(-0.6deg); }
+
+:where([data-screen="quest"]) .chapters-grid > *:nth-child(even):not(:hover),
+:where([data-screen="quest"]) .missions-grid > *:nth-child(even):not(:hover),
+:where([data-screen="quest"]) .lessons-grid  > *:nth-child(even):not(:hover),
+:where([data-screen="quest"]) .difficulty-cards > *:nth-child(even):not(:hover),
+:where([data-screen="quest"]) .fg-grid > *:nth-child(even):not(:hover) { transform: rotate(0.6deg); }
+
+:where([data-screen="quest"]) .chapter-card:hover,
+:where([data-screen="quest"]) .mission-card:hover,
+:where([data-screen="quest"]) .lesson-card:hover,
+:where([data-screen="quest"]) .difficulty-card:hover,
+:where([data-screen="quest"]) .fg-card:hover {
+  border-color: var(--ink-cyan) !important;
+  box-shadow: 8px 8px 0 rgba(255,122,26,.38) !important;
+  transform: translateY(-6px) rotate(-0.6deg) !important;
+}
+:where([data-screen="quest"]) .chapters-grid > *:nth-child(even):hover,
+:where([data-screen="quest"]) .missions-grid > *:nth-child(even):hover,
+:where([data-screen="quest"]) .lessons-grid  > *:nth-child(even):hover,
+:where([data-screen="quest"]) .difficulty-cards > *:nth-child(even):hover,
+:where([data-screen="quest"]) .fg-grid > *:nth-child(even):hover { transform: translateY(-6px) rotate(0.6deg) !important; }
+
+:where([data-screen="quest"]) .chapter-title,
+:where([data-screen="quest"]) .mission-title,
+:where([data-screen="quest"]) .lesson-title,
+:where([data-screen="quest"]) .card-title,
+:where([data-screen="quest"]) .fg-title {
+  font-weight: 900 !important;
+}
+
+/* ── 按鈕：實心墨塊，按下去會沉進陰影 ───────────── */
+:where([data-screen="quest"]) .btn-primary,
+:where([data-screen="quest"]) .celebration-btn,
+:where([data-screen="quest"]) .celeb-home,
+:where([data-screen="quest"]) .submit-btn,
+:where([data-screen="quest"]) .next-btn,
+:where([data-screen="quest"]) .card-btn,
+:where([data-screen="quest"]) .home-again-btn {
+  background: var(--ink-orange) !important;
+  color: #1A0B02 !important;
+  border: 3px solid #FFA45C !important;
+  border-radius: 8px !important;
+  font-weight: 900 !important;
+  box-shadow: 4px 4px 0 rgba(10,18,22,.55) !important;
+  text-shadow: none !important;
+  transition: transform .12s, box-shadow .12s !important;
+}
+:where([data-screen="quest"]) .btn-primary:active,
+:where([data-screen="quest"]) .celebration-btn:active,
+:where([data-screen="quest"]) .celeb-home:active,
+:where([data-screen="quest"]) .submit-btn:active,
+:where([data-screen="quest"]) .next-btn:active,
+:where([data-screen="quest"]) .card-btn:active,
+:where([data-screen="quest"]) .home-again-btn:active {
+  transform: translate(3px,3px) !important;
+  box-shadow: 1px 1px 0 rgba(10,18,22,.55) !important;
+}
+
+:where([data-screen="quest"]) .btn-secondary,
+:where([data-screen="quest"]) .back-btn,
+:where([data-screen="quest"]) .mode-btn,
+:where([data-screen="quest"]) .part-btn,
+:where([data-screen="quest"]) .lvl-btn,
+:where([data-screen="quest"]) .act-btn,
+:where([data-screen="quest"]) .reset-btn {
+  background: rgba(22,208,240,.08) !important;
+  color: var(--ink-cyan) !important;
+  border: 3px solid rgba(22,208,240,.45) !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transition: transform .12s, border-color .12s !important;
+}
+:where([data-screen="quest"]) .btn-secondary:active,
+:where([data-screen="quest"]) .back-btn:active,
+:where([data-screen="quest"]) .mode-btn:active,
+:where([data-screen="quest"]) .part-btn:active,
+:where([data-screen="quest"]) .lvl-btn:active,
+:where([data-screen="quest"]) .act-btn:active,
+:where([data-screen="quest"]) .reset-btn:active {
+  transform: scale(.96) !important;
+}
+:where([data-screen="quest"]) .mode-btn.active,
+:where([data-screen="quest"]) .part-btn.active,
+:where([data-screen="quest"]) .lvl-btn.active,
+:where([data-screen="quest"]) .act-btn.active {
+  border-color: var(--ink-orange) !important;
+  background: rgba(255,122,26,.18) !important;
+  color: var(--ink-orange) !important;
+}
+
+/* ── 選項：平塗，答對潑綠墨、答錯紅框 ───────────── */
+:where([data-screen="quest"]) .quiz-choice,
+:where([data-screen="quest"]) .option-btn {
+  border-radius: 8px !important;
+  border: 3px solid rgba(22,208,240,.26) !important;
+  background: rgba(18,32,40,.8) !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  position: relative;
+  transition: transform .12s, border-color .18s, background .18s !important;
+}
+:where([data-screen="quest"]) .quiz-choice:active,
+:where([data-screen="quest"]) .option-btn:active { transform: scale(.985) !important; }
+:where([data-screen="quest"]) .quiz-choice.selected,
+:where([data-screen="quest"]) .option-btn.selected {
+  border-color: var(--ink-cyan) !important;
+  background: rgba(22,208,240,.16) !important;
+}
+:where([data-screen="quest"]) .quiz-choice.correct,
+:where([data-screen="quest"]) .option-btn.correct,
+:where([data-screen="quest"]) .quiz-choice.right {
+  border-color: var(--ink-lime) !important;
+  background: rgba(169,214,54,.18) !important;
+  color: var(--ink-lime) !important;
+}
+:where([data-screen="quest"]) .quiz-choice.wrong,
+:where([data-screen="quest"]) .option-btn.wrong {
+  border-color: var(--ink-red) !important;
+  background: rgba(255,51,85,.16) !important;
+  box-shadow: 4px 4px 0 rgba(255,51,85,.2) !important;
+}
+
+/* 答對時的潑墨。靜止狀態一定要 opacity:0——
+   prefers-reduced-motion 會停掉動畫，若靜止是不透明，
+   畫面上會留一團永遠不消失的綠墨。 */
+:where([data-screen="quest"]) .quiz-choice.correct::after,
+:where([data-screen="quest"]) .quiz-choice.right::after,
+:where([data-screen="quest"]) .option-btn.correct::after {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  height: 240%; width: auto; aspect-ratio: 1;
+  max-width: 200px; max-height: 200px;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: center / contain no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='%23A9D636'%3E%3Cpath d='M100 14c17 0 25 13 37 21s31 2 40 15-6 27-2 41 15 21 10 35-24 11-33 21-12 25-26 27-24-10-37-10-24 14-38 9-15-20-24-30-23-9-24-24 12-21 13-35-8-24 1-34 25-2 37-12S83 14 100 14z'/%3E%3Ccircle cx='28' cy='34' r='9'/%3E%3Ccircle cx='178' cy='56' r='7'/%3E%3Ccircle cx='166' cy='172' r='10'/%3E%3Ccircle cx='40' cy='176' r='6'/%3E%3Ccircle cx='12' cy='104' r='5'/%3E%3C/g%3E%3C/svg%3E");
+  animation: ink-splat-pop .55s ease-out 1;
+}
+
+/* ── 面板：粗框利角 ─────────────────────────────── */
+:where([data-screen="quest"]) .quiz-box,
+:where([data-screen="quest"]) .celebration-box,
+:where([data-screen="quest"]) .completion-box,
+:where([data-screen="quest"]) .celebration,
+:where([data-screen="quest"]) .results-card,
+:where([data-screen="quest"]) .info-box,
+:where([data-screen="quest"]) .badge-panel,
+:where([data-screen="quest"]) .field-guide,
+:where([data-screen="quest"]) .canvas-wrap,
+:where([data-screen="quest"]) .room-wrap,
+:where([data-screen="quest"]) .idiom-card,
+:where([data-screen="quest"]) .question-container,
+:where([data-screen="quest"]) .achievements-section {
+  border-radius: 10px !important;
+  border: 3px solid rgba(22,208,240,.26) !important;
+  box-shadow: 5px 5px 0 rgba(22,208,240,.18) !important;
+}
+:where([data-screen="quest"]) .quiz-explain {
+  border-radius: 0 8px 8px 0 !important;
+  border-left: 6px solid var(--ink-gold) !important;
+}
+
+/* ── 進度條：墨水流過 ───────────────────────────── */
+/* 只挑「真正是那條軌道」的元素。
+   原本這裡還列了 .prog-wrap，那是錯的 —— 社會科和自然科的
+   .prog-wrap 是「文字列 + 軌道」的外層容器：
+
+     <div class="prog-wrap">
+       <div class="prog-row"><span>6</span> / 10</div>   ← 文字
+       <div class="prog-bg"><div class="prog-fill">      ← 真正的軌道
+     </div>
+
+   給它圓角 + overflow:hidden，等於把文字列塞進一顆膠囊裡裁切，
+   左邊的「6」和右邊的「/ 10」就被切掉一半。2026-11-05 移除。 */
+:where([data-screen="quest"]) .progress-bar,
+:where([data-screen="quest"]) .prog-bg {
+  border-radius: 999px !important;
+  border: 2px solid rgba(22,208,240,.3) !important;
+  background: rgba(10,18,22,.7) !important;
+  overflow: hidden;
+}
+:where([data-screen="quest"]) .progress-fill,
+:where([data-screen="quest"]) .prog-fill {
+  background: linear-gradient(90deg, var(--ink-cyan), var(--ink-orange)) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+
+/* ── 頁尾版號 ───────────────────────────────────── */
+/* 自然科的 .home-footer 把版號寫成 rgba(255,255,255,.4)，12px 只有 3.82:1。
+   既有設定，不是主題造成的，不過一行就能修。.62 有 6.3:1。 */
+:where([data-screen="quest"]) .home-footer,
+:where([data-screen="quest"]) .home-footer * { color: rgba(255,255,255,.62) !important; }
+
+/* ── 主角：完成畫面登場 ─────────────────────────── */
+:where([data-screen="quest"]) .celebration-box,
+:where([data-screen="quest"]) .completion-box,
+:where([data-screen="quest"]) .celebration,
+:where([data-screen="quest"]) .results-card {
+  position: relative;
+  padding-top: 190px !important;
+}
+:where([data-screen="quest"]) .celebration-box::before,
+:where([data-screen="quest"]) .completion-box::before,
+:where([data-screen="quest"]) .celebration::before,
+:where([data-screen="quest"]) .results-card::before {
+  content: '';
+  position: absolute;
+  left: 50%; top: 14px;
+  transform: translateX(-50%);
+  width: 150px; height: 165px;
+  background: center bottom / contain no-repeat url('assets/mascot-bingo-20261104.png');
+  pointer-events: none;
+}
+/* 這些畫面原本就有一顆大 emoji，跟角色並排會重複，收掉 */
+:where([data-screen="quest"]) .celebration-emoji,
+:where([data-screen="quest"]) .completion-emoji,
+:where([data-screen="quest"]) .celeb-icon { display: none !important; }
+
+/* ── 首頁頁首：主角站在旁邊 ─────────────────────── */
+/* 標題是置中的，角色擺右邊會直接壓在字上（自然科實測）。
+   同時把頁首右側留白撐開，文字就會往左讓位。 */
+@media (min-width: 820px) {
+  :where([data-screen="quest"]) .home-header {
+    position: relative;
+    padding-right: 150px !important;
+  }
+  :where([data-screen="quest"]) .home-header::after {
+    content: '';
+    position: absolute;
+    right: 6px; bottom: -6px;
+    width: 118px; height: 154px;
+    background: right bottom / contain no-repeat url('assets/mascot-main-20261104.png');
+    pointer-events: none;
+  }
+}
+
+
+/* ══════ quest/quest-20261223.css ══════ */
+/* 色票搬到 app/tokens-20261223.css（全站唯一一份）。
+   這一頁載不到變數的話，是 HTML 漏了那一行 <link>。 */
+
+/* 闖關站的重點色是青，全站的 --accent 是黃綠。這不是重複定義，
+   是這一個畫面刻意覆寫—— 這支 CSS 只在闖關站套用（殼裡是 data-view="quest"，
+   單獨開就是 quest/index.html 自己載），所以隨著畫面進出。
+
+   這一段不能拿掉：測驗卷（exam-20261106.js）和錯題本複習排程
+   （review-20261110.js）是用 JS 注入 CSS 字串的，裡面寫死 var(--accent)。
+   下面的規則本身已經改成直接寫 --ink-cyan，但那兩支 JS 沒改。 */
+html:where(:has(:where([data-screen="quest"]))) {
+  --accent: var(--ink-cyan);
+  --accent-rgb: 22, 208, 240;
+}
+/* 闖關站樣式（2026-12-23 從 quest/index.html 的 <style> 抽出）
+ *
+ * 內容一字未改。抽出來是因為整站變成單一 HTML 之後，
+ * 裡面的 * { margin:0 } 是全域的，無條件載進來會打到別的畫面。
+ * （2026-12-23：色票已經搬到 app/tokens-20261223.css，這裡不再定變數。
+ *  原本的 --accent 是青、首頁的 --accent 是黃綠，所以這支改成直接寫 --ink-cyan。）
+ * 殼把它挂成 data-view="quest"，只有進闖關站才套用。
+ */
+
+  :where([data-screen="quest"]) * { margin:0; padding:0; box-sizing:border-box; }
+  body:where(:has(:where([data-screen="quest"]))) {
+    font-family:'Microsoft JhengHei','PingFang TC',system-ui,sans-serif;
+    background:var(--bg); color:var(--text); min-height:100vh; padding:1.2rem;
+  }
+  :where([data-screen="quest"]) .wrap { max-width:880px; margin:0 auto; }
+
+  :where([data-screen="quest"]) .topbar { display:flex; align-items:center; gap:.6rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+  :where([data-screen="quest"]) .btn {
+    font:inherit; font-weight:700; cursor:pointer; text-decoration:none; display:inline-block;
+    background:transparent; color:var(--ink-cyan);
+    border:2px solid var(--ink-cyan); border-radius:10px; padding:.5rem .9rem;
+    transition:background .18s,color .18s;
+  }
+  :where([data-screen="quest"]) .btn:hover { background:var(--ink-cyan); color:#06161c; }
+  :where([data-screen="quest"]) .btn.ghost { color:var(--dim); border-color:rgba(255,255,255,.18); }
+  :where([data-screen="quest"]) .btn.ghost:hover { background:rgba(255,255,255,.08); color:var(--text); }
+  :where([data-screen="quest"]) .btn.sm { padding:.3rem .7rem; font-size:.85rem; border-width:2px; }
+  :where([data-screen="quest"]) .btn[hidden] { display:none; }
+  :where([data-screen="quest"]) .spacer { flex:1; }
+
+  :where([data-screen="quest"]) .crumb { color:var(--dim); font-size:.88rem; }
+  :where([data-screen="quest"]) .crumb b { color:var(--text); }
+
+  :where([data-screen="quest"]) h1 { font-size:1.85rem; letter-spacing:.04em; margin-bottom:.35rem; }
+  :where([data-screen="quest"]) h1 span { color:var(--ink-cyan); }
+  :where([data-screen="quest"]) h2 { font-size:1.05rem; letter-spacing:.05em; margin:1.7rem 0 .8rem; }
+  :where([data-screen="quest"]) .lede { color:var(--dim); font-size:.95rem; margin-bottom:1.5rem; line-height:1.7; }
+
+  :where([data-screen="quest"]) .grid { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
+
+  :where([data-screen="quest"]) .card {
+    background:var(--bg2); border:2px solid rgba(255,255,255,.1); border-radius:14px;
+    padding:1.15rem; cursor:pointer; text-align:left; font:inherit; color:inherit; width:100%;
+    transition:border-color .18s,transform .18s;
+  }
+  :where([data-screen="quest"]) .card:hover { border-color:var(--ink-cyan); transform:translateY(-3px); }
+  :where([data-screen="quest"]) .card-ico { font-size:2rem; line-height:1; margin-bottom:.55rem; }
+  :where([data-screen="quest"]) .card-name { font-size:1.1rem; font-weight:800; margin-bottom:.3rem; }
+  :where([data-screen="quest"]) .card-sub { color:var(--dim); font-size:.84rem; line-height:1.6; }
+  :where([data-screen="quest"]) .card-meta { margin-top:.65rem; font-size:.8rem; color:var(--ink-cyan); font-weight:700; }
+  :where([data-screen="quest"]) .card.done { border-color:var(--ink-lime); }
+  :where([data-screen="quest"]) .card.done .card-meta { color:var(--ink-lime); }
+
+  /* ── 設定精靈 ── */
+  :where([data-screen="quest"]) .setup { background:var(--bg2); border:2px solid rgba(255,255,255,.1); border-radius:16px; padding:1.5rem; }
+  :where([data-screen="quest"]) .step { margin-bottom:1.4rem; }
+  :where([data-screen="quest"]) .step-t { font-weight:800; margin-bottom:.6rem; }
+  :where([data-screen="quest"]) .step-t small { font-weight:400; color:var(--dim); margin-left:.5rem; font-size:.82rem; }
+  :where([data-screen="quest"]) .chips { display:flex; gap:.6rem; flex-wrap:wrap; }
+  :where([data-screen="quest"]) .chip {
+    font:inherit; cursor:pointer; padding:.5rem .95rem; border-radius:999px;
+    background:rgba(255,255,255,.04); color:var(--text);
+    border:2px solid rgba(255,255,255,.14); transition:all .15s;
+  }
+  :where([data-screen="quest"]) .chip:hover { border-color:var(--ink-cyan); }
+  :where([data-screen="quest"]) .chip.on { background:var(--ink-cyan); border-color:var(--ink-cyan); color:#06161c; font-weight:800; }
+  :where([data-screen="quest"]) .chip:disabled { opacity:.35; cursor:not-allowed; }
+  :where([data-screen="quest"]) .chip:disabled:hover { border-color:rgba(255,255,255,.14); }
+
+  /* ── 進度條 ──
+     文字列和軌道是兄弟節點。外層絕對不要給 overflow:hidden 或圓角，
+     否則文字會被裁掉（四下那兩支就是這樣壞的）。 */
+  :where([data-screen="quest"]) .prog { margin:0 0 1.3rem; }
+  :where([data-screen="quest"]) .prog-row { display:flex; justify-content:space-between; font-size:.8rem; color:var(--dim); margin-bottom:.35rem; }
+  :where([data-screen="quest"]) .prog-row b { color:var(--ink-cyan); }
+  :where([data-screen="quest"]) .prog-bg { height:8px; background:rgba(255,255,255,.08); border-radius:999px; overflow:hidden; }
+  :where([data-screen="quest"]) .prog-fill { height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,var(--ink-cyan),var(--gold)); transition:width .35s; }
+
+  /* ── 答題 ── */
+  :where([data-screen="quest"]) .quiz { background:var(--bg2); border:2px solid rgba(255,255,255,.1); border-radius:16px; padding:1.5rem; }
+  :where([data-screen="quest"]) .q-text { font-size:1.12rem; font-weight:700; line-height:1.7; margin-bottom:1.1rem; }
+  :where([data-screen="quest"]) .opts { display:flex; flex-direction:column; gap:.65rem; }
+  :where([data-screen="quest"]) .opt {
+    font:inherit; text-align:left; cursor:pointer; color:var(--text);
+    background:rgba(255,255,255,.03); border:2px solid rgba(255,255,255,.14);
+    border-radius:10px; padding:.85rem 1rem; transition:border-color .15s,background .15s;
+  }
+  :where([data-screen="quest"]) .opt:hover:not(:disabled) { border-color:var(--ink-cyan); background:rgba(22,208,240,.1); }
+  :where([data-screen="quest"]) .opt:disabled { cursor:default; }
+  :where([data-screen="quest"]) .opt.right { border-color:var(--ink-lime); background:rgba(169,214,54,.16); }
+  :where([data-screen="quest"]) .opt.wrong { border-color:var(--ink-red); background:rgba(255,51,85,.14); }
+
+  :where([data-screen="quest"]) .explain {
+    margin-top:1rem; padding:.9rem 1.05rem; line-height:1.75; font-size:.94rem;
+    border-left:6px solid var(--gold); border-radius:0 8px 8px 0; background:rgba(255,176,58,.1);
+  }
+  :where([data-screen="quest"]) .explain b { color:var(--gold); }
+  :where([data-screen="quest"]) .next-row { margin-top:1.1rem; display:flex; justify-content:flex-end; gap:.6rem; }
+
+  :where([data-screen="quest"]) .score { font-size:2.9rem; font-weight:900; color:var(--ink-cyan); line-height:1; }
+  :where([data-screen="quest"]) .score small { font-size:1.05rem; color:var(--dim); font-weight:700; }
+  :where([data-screen="quest"]) .review { margin-top:1.3rem; display:flex; flex-direction:column; gap:.85rem; }
+  :where([data-screen="quest"]) .ri {
+    background:rgba(255,51,85,.08); border-left:5px solid var(--ink-red);
+    border-radius:0 8px 8px 0; padding:.8rem 1rem; font-size:.92rem; line-height:1.75;
+  }
+  :where([data-screen="quest"]) .ri-q { font-weight:700; margin-bottom:.25rem; }
+  :where([data-screen="quest"]) .ri-a { color:var(--ink-lime); }
+  :where([data-screen="quest"]) .ri-where { color:var(--dim); font-size:.8rem; margin-top:.3rem; }
+
+  :where([data-screen="quest"]) .empty { color:var(--dim); line-height:1.9; }
+  :where([data-screen="quest"]) .foot { margin-top:2.4rem; color:var(--dim); font-size:.78rem; line-height:1.8; }
+
+  @media (max-width:480px) {
+    body:where(:has(:where([data-screen="quest"]))) { padding:.9rem; }
+    :where([data-screen="quest"]) h1 { font-size:1.45rem; }
+    :where([data-screen="quest"]) .quiz,
+:where([data-screen="quest"]) .setup { padding:1.05rem; }
+  }
+  @media (prefers-reduced-motion:reduce) { :where([data-screen="quest"]) .card,
+:where([data-screen="quest"]) .prog-fill,
+:where([data-screen="quest"]) .opt,
+:where([data-screen="quest"]) .chip { transition:none; } }
+
+
+/* ══════ quest/teach-link-20261109.css ══════ */
+/* 闖關站的「先看教學」條（2026-11-09）
+ *
+ * 配合 teach-link-20261109.js。單獨一支，刪掉 index.html 那兩行就全部還原。
+ *
+ * 視覺上刻意跟題目卡不一樣：題目卡是實心方塊，這一條是細框膠帶，
+ * 一眼就看得出「這不是題目，這是去學的路」。顏色借 --gold，
+ * 因為 --accent 已經是題目卡和按鈕在用，再用一次就分不出層次。
+ */
+
+:where([data-screen="quest"]) .teach-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: -.3rem 0 1rem;
+  padding: .55rem .7rem;
+  border: 2px solid rgba(255, 176, 58, .35);
+  border-radius: 10px;
+  background: rgba(255, 176, 58, .07);
+}
+
+:where([data-screen="quest"]) .teach-lead {
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--gold);
+  flex: 0 0 auto;
+}
+
+:where([data-screen="quest"]) .teach-lead::before {
+  content: '📖';
+  margin-right: .35rem;
+}
+
+:where([data-screen="quest"]) .teach-link {
+  font-size: .86rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--gold);
+  border: 2px solid rgba(255, 176, 58, .45);
+  border-radius: 8px;
+  padding: .25rem .6rem;
+  transition: background .18s, color .18s;
+}
+
+:where([data-screen="quest"]) .teach-link:hover,
+:where([data-screen="quest"]) .teach-link:focus-visible {
+  background: var(--gold);
+  color: #2a1a00;
+}
+
+/* 手機上標籤自己一行，連結才不會被擠成兩個字換行 */
+@media (max-width: 30rem) {
+  :where([data-screen="quest"]) .teach-lead { flex-basis: 100%; }
+}
