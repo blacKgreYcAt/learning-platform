@@ -19,7 +19,7 @@
  * 想要立刻生效就把下面的 CACHE 版本號往上加，舊快取會整個砍掉重來。
  */
 
-var CACHE = 'xueba-20261224-24';   /* ← 改版時把尾巴的數字加一 */
+var CACHE = 'xueba-20261224-25';   /* ← 改版時把尾巴的數字加一 */
 var PREFIX = 'xueba-';
 
 /* 開機就會用到的東西，裝好的時候先全部抓下來。
@@ -160,6 +160,12 @@ var PRECACHE = [
 ];
 
 self.addEventListener('install', function (ev) {
+  /* 2026-12-25：少了這一行，新版會一直停在「等待中」，
+     要等所有分頁全部關掉才接手 —— 重新整理沒有用。
+     孩子在平板上分頁幾乎不會關，結果就是改了內容他拿不到，
+     換再多次 CACHE 版本號也到不了他那裡。
+     （下面 activate 的 clients.claim 救不了：activate 根本還沒跑到。） */
+  self.skipWaiting();
   ev.waitUntil(
     caches.open(CACHE).then(function (cache) {
       /* 一個一個加，不用 addAll —— addAll 只要一個檔 404 就整批失敗 */

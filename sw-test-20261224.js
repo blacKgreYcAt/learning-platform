@@ -68,7 +68,9 @@ function load(opts) {
     addEventListener: (t, f) => { (listeners[t] = listeners[t] || []).push(f); },
     location: { origin: ORIGIN },
     clients: { claim: async () => { sandbox.self._claimed = true; } },
-    _claimed: false
+    skipWaiting: () => { sandbox.self._skipped = true; },
+    _claimed: false,
+    _skipped: false
   };
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync('sw-20261224.js', 'utf8'), sandbox);
@@ -106,8 +108,13 @@ function t(name, cond, info) {
     let tried = 0;
     const f = async r => { tried++; return key(r).includes('splat-core') ? res('404', false) : res('ok'); };
     const C = makeCaches(f);
-    const { listeners } = load({ caches: C, fetch: f });
+    const { listeners, sandbox } = load({ caches: C, fetch: f });
     const e = evt(); listeners.install[0](e);
+    /* 2026-12-25 加：少了 skipWaiting，新版會停在「等待中」，
+       要所有分頁關掉才接手 —— 重新整理沒有用。
+       下面 activate 的 clients.claim 救不了，因為 activate 還沒跑到。 */
+    t('install 就呼叫 skipWaiting()，不用關掉所有分頁才換新版',
+      sandbox.self._skipped);
     let threw = false;
     try { await Promise.all(e._waits); } catch (err) { threw = true; }
     t('install 不會因為單一檔案失敗就整個掛掉', !threw);
