@@ -19,7 +19,7 @@
  * 想要立刻生效就把下面的 CACHE 版本號往上加，舊快取會整個砍掉重來。
  */
 
-var CACHE = 'xueba-20261224-26';   /* ← 改版時把尾巴的數字加一 */
+var CACHE = 'xueba-20261224-27';   /* ← 改版時把尾巴的數字加一 */
 var PREFIX = 'xueba-';
 
 /* 開機就會用到的東西，裝好的時候先全部抓下來。
@@ -38,6 +38,7 @@ var PRECACHE = [
   '/engine/g5-lesson-engine-20260807.js',
   '/engine/g5-widgets-20261109.js',
   '/engine/g5-widgets-5b-20261109.js',
+  '/engine/g5-widgets-history-20261228.js',
   '/math-science-app/g5-unit01-linechart-20260807.js',
   '/math-science-app/g5-unit02-factors-20260807.js',
   '/math-science-app/g5-unit03-plane-20260808.js',
@@ -50,7 +51,7 @@ var PRECACHE = [
   '/math-science-app/g5-unit10-sector-20260808.js',
   '/lesson/data/math-5a-kang-20261109.js',
   '/lesson/data/science-5a-kang-20261109.js',
-  '/lesson/data/social-5a-kang-20261224.js',
+  '/lesson/data/social-5a-kang-20261228.js',
   '/lesson/data/chinese-5a-20261109.js',
   '/lesson/data/science-5b-kang-20261109.js',
   '/lesson/data/social-5b-kang-20261109.js',
@@ -116,6 +117,19 @@ var PRECACHE = [
   '/app/view-parent-20261225.css',
   '/site-20261110.webmanifest',
   '/assets/apple-touch-icon-20261110.png',
+  '/assets/social-5a-20261228/cp-20261228.webp',
+  '/assets/social-5a-20261228/es-20261228.webp',
+  '/assets/social-5a-20261228/nl-20261228.webp',
+  '/assets/social-5a-20261228/pn-20261228.webp',
+  '/assets/social-5a-20261228/sh-20261228.webp',
+  '/assets/social-5a-20261228/tpk-20261228.webp',
+  '/assets/social-5a-20261228/why-base-20261228.webp',
+  '/assets/social-5a-20261228/why-church-20261228.webp',
+  '/assets/social-5a-20261228/why-crown-20261228.webp',
+  '/assets/social-5a-20261228/why-farm-20261228.webp',
+  '/assets/social-5a-20261228/why-gold-20261228.webp',
+  '/assets/social-5a-20261228/why-trade-20261228.webp',
+  '/assets/social-5a-20261228/zheng-20261228.webp',
   '/assets/favicon-180-20261110.png',
   '/assets/favicon-32-20261110.png',
   '/assets/icon-192-20261110.png',

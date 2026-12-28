@@ -92,9 +92,75 @@ for (const e of ENTRIES) {
   }
 }
 
+/* ──────────────────────────────────────────────────────────
+   CSS 也要比（2026-12-28 補）
+
+   上面只比 JS，所以漏掉了一整類問題：獨立頁少載一支樣式表。
+   實際發生過 —— lesson/index.html 沒有載 lesson-place-20261225.css，
+   在那一頁打開翰林五下單元 1，位值表是「完全沒有樣式」的一堆字。
+   畫面長得出來、JS 也沒報錯，所以沒有人會發現。
+
+   殼載的是產生出來的 app/view-*.css，獨立頁載的是產生前的來源檔，
+   兩邊沒辦法直接比。所以拿 tools/scope-css-20261225.py 裡的 VIEWS
+   當基準 —— 那份清單才是「這個畫面應該有哪些樣式」的唯一真相。
+   ────────────────────────────────────────────────────────── */
+
+function viewsFromBuilder() {
+  const txt = fs.readFileSync(
+    path.join(ROOT, 'tools/scope-css-20261225.py'), 'utf8');
+  const body = txt.slice(txt.indexOf('VIEWS = {'));
+  const views = {};
+  const re = /'(\w+)':\s*\[([^\]]*)\]/g;
+  let m;
+  while ((m = re.exec(body))) {
+    views[m[1]] = (m[2].match(/'([^']+\.css)'/g) || [])
+      .map((s) => s.slice(1, -1));
+  }
+  return views;
+}
+
+function sheets(entry) {
+  const txt = fs.readFileSync(path.join(ROOT, entry.file), 'utf8');
+  const out = [];
+  const re = /href="([^"]+\.css)"/g;
+  let m;
+  while ((m = re.exec(txt))) {
+    const f = m[1];
+    if (/^https?:/.test(f)) continue;
+    out.push(f.startsWith('/') ? f.slice(1)
+      : path.normalize(path.join(entry.base, f)));
+  }
+  return out;
+}
+
+const VIEWS = viewsFromBuilder();
+/* 哪個獨立頁對應哪個畫面 */
+const VIEW_OF = {
+  'lesson/index.html': 'lesson',
+  'quest/index.html': 'quest',
+  'parent-20261110.html': 'parent',
+};
+
+say('');
+say('樣式表（基準＝scope-css 的 VIEWS）');
+for (const file of Object.keys(VIEW_OF)) {
+  const view = VIEW_OF[file];
+  const want = VIEWS[view] || [];
+  const entry = ENTRIES.find((e) => e.file === file);
+  const have = sheets(entry);
+  const missing = want.filter((p) => !have.includes(p));
+  if (missing.length) {
+    bad += missing.length;
+    say('✗ ' + file);
+    missing.forEach((p) => say('    這個畫面該有、但沒載：' + p));
+  } else {
+    say('✓ ' + file + '（' + want.length + ' 支都載了）');
+  }
+}
+
 say('');
 if (bad) {
   say('✗ 共 ' + bad + ' 處要修');
   process.exit(1);
 }
-say('✓ 四個進入點都跟得上主殼');
+say('✓ 四個進入點的程式和樣式都跟得上主殼');

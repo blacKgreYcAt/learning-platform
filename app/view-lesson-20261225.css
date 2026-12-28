@@ -8,6 +8,7 @@
  *   lesson/lesson-shell-20261109.css
  *   lesson/lesson-5b-20261109.css
  *   lesson/lesson-place-20261225.css
+ *   lesson/lesson-history-20261228.css
  *
  * 每一條選擇器都加了 :where([data-screen="lesson"])，所以這一份只會在那個畫面裡生效，
  * 可以無條件載入，不需要 Shell.useStyles() 開關。
@@ -1523,4 +1524,465 @@
 
 @media (max-width: 420px) {
   :where([data-screen="lesson"]) .scale-row > span { padding: 6px 7px; font-size: .84rem; }
+}
+
+
+/* ══════ lesson/lesson-history-20261228.css ══════ */
+/* 引導式教學　歷史與對照元件的樣式（2026-12-28）
+ *
+ * 搭 engine/g5-widgets-history-20261228.js 的 DualTimeline / WhyBoard /
+ * CompareGrid。顏色一律沿用現有的：強調色 --accent（預設 #16D0F0），
+ * 答對用 169,214,54 那組綠，答錯用 255,90,90。沒有新開一組配色。
+ *
+ * 手機優先。兒子是在手機和平板上用的，所以兩個表格類元件在窄螢幕
+ * 都會改版型（年表縮欄、對照表整列拆成卡片），不是讓他橫向捲。
+ */
+
+/* ══════════════════════════════════════════════════
+   DualTimeline —— 兩條軌道的年表
+   ══════════════════════════════════════════════════ */
+
+:where([data-screen="lesson"]) .dualtl-wrap {
+  display: grid;
+  gap: .9rem;
+}
+
+:where([data-screen="lesson"]) .dualtl-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: center;
+}
+
+:where([data-screen="lesson"]) .dualtl-card {
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: .5rem .8rem;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .06);
+  color: inherit;
+  transition: border-color .15s, background .15s, opacity .15s;
+}
+
+:where([data-screen="lesson"]) .dualtl-card.is-selected {
+  border-color: var(--accent, #16D0F0);
+  background: rgba(22, 208, 240, .16);
+}
+
+:where([data-screen="lesson"]) .dualtl-card.is-done {
+  opacity: .3;
+  cursor: default;
+}
+
+:where([data-screen="lesson"]) .dualtl-grid {
+  display: grid;
+  gap: .3rem;
+  border-radius: 12px;
+  padding: .6rem;
+  background: rgba(0, 0, 0, .16);
+}
+
+:where([data-screen="lesson"]) .dualtl-row {
+  display: grid;
+  /* 年代欄固定窄，兩條軌道平分剩下的。軌道一定要等寬，
+     不等寬孩子會以為比較寬的那邊比較重要。 */
+  grid-template-columns: 4.2rem 1fr 1fr;
+  gap: .3rem;
+  align-items: stretch;
+}
+
+:where([data-screen="lesson"]) .dualtl-head .dualtl-th {
+  font-weight: 800;
+  text-align: center;
+  padding: .35rem;
+  letter-spacing: .04em;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .07);
+}
+
+:where([data-screen="lesson"]) .dualtl-year {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  opacity: .75;
+  padding-right: .3rem;
+  font-size: .95em;
+}
+
+:where([data-screen="lesson"]) .dualtl-cell {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  min-height: 2.6rem;
+  padding: .45rem .6rem;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+}
+
+:where([data-screen="lesson"]) .dualtl-cell.is-slot {
+  cursor: pointer;
+  border: 2px dashed rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .03);
+  transition: border-color .15s, background .15s;
+}
+
+:where([data-screen="lesson"]) .dualtl-cell.is-slot:hover:not(.is-filled) {
+  border-color: var(--accent, #16D0F0);
+}
+
+:where([data-screen="lesson"]) .dualtl-cell.is-filled {
+  border-style: solid;
+  border-color: rgba(169, 214, 54, .5);
+  background: rgba(169, 214, 54, .1);
+  cursor: default;
+}
+
+:where([data-screen="lesson"]) .dualtl-cell.is-given {
+  border: 2px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .07);
+  opacity: .85;
+}
+
+/* 那一年那一邊沒有事發生：畫一條延續的線。
+   留白會被讀成「什麼都沒有」，其實是「還在繼續」。 */
+:where([data-screen="lesson"]) .dualtl-cell.is-blank {
+  justify-content: center;
+  border: 0;
+}
+
+:where([data-screen="lesson"]) .dualtl-line {
+  width: 3px;
+  align-self: stretch;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, .22) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+:where([data-screen="lesson"]) .dualtl-cell.is-shake {
+  animation: dualtl-shake .35s;
+  border-color: rgba(255, 90, 90, .7);
+}
+
+@keyframes dualtl-shake {
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* 關鍵的那一年。整列亮起來，下面再掛一條橫幅把兩邊連起來。 */
+:where([data-screen="lesson"]) .dualtl-row.is-pivot .dualtl-year {
+  opacity: 1;
+  color: var(--accent, #16D0F0);
+}
+
+:where([data-screen="lesson"]) .dualtl-pivot {
+  display: grid;
+  gap: .2rem;
+  margin: .15rem 0 .35rem;
+  padding: .55rem .8rem;
+  border-radius: 10px;
+  border-left: 4px solid var(--accent, #16D0F0);
+  background: rgba(22, 208, 240, .1);
+  font-size: .95em;
+}
+
+:where([data-screen="lesson"]) .dualtl-pivot strong {
+  font-weight: 800;
+  color: var(--accent, #16D0F0);
+}
+
+:where([data-screen="lesson"]) .dualtl-grid.is-complete {
+  box-shadow: 0 0 0 2px rgba(169, 214, 54, .45);
+}
+
+:where([data-screen="lesson"]) .dualtl-note {
+  text-align: center;
+  min-height: 1.4em;
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  /* 卡片區限高。不限的話八張長句子卡要佔掉將近一整個手機螢幕，
+     孩子點完卡片得往下捲很遠才看得到格子 —— 一來一回就不想玩了。
+     限成大約四張高、裡面自己捲，表格就留在第一屏看得到的地方。 */
+  :where([data-screen="lesson"]) .dualtl-pool {
+    max-height: 10.5rem;
+    overflow-y: auto;
+    padding: .15rem;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, .12);
+  }
+
+  :where([data-screen="lesson"]) .dualtl-card { font-size: .9em; padding: .4rem .6rem; }
+  :where([data-screen="lesson"]) .dualtl-row { grid-template-columns: 3.1rem 1fr 1fr; gap: .22rem; }
+  :where([data-screen="lesson"]) .dualtl-cell { font-size: .88em; padding: .4rem .45rem; min-height: 2.9rem; }
+  :where([data-screen="lesson"]) .dualtl-year { font-size: .85em; }
+  :where([data-screen="lesson"]) .dualtl-head .dualtl-th { font-size: .88em; padding: .3rem .15rem; }
+}
+
+/* ══════════════════════════════════════════════════
+   WhyBoard —— 哪些才是真正的原因
+   ══════════════════════════════════════════════════ */
+
+:where([data-screen="lesson"]) .whyb-wrap {
+  display: grid;
+  gap: .8rem;
+}
+
+:where([data-screen="lesson"]) .whyb-q {
+  margin: 0;
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.1em;
+}
+
+:where([data-screen="lesson"]) .whyb-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: .7rem;
+}
+
+:where([data-screen="lesson"]) .whyb-card {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  display: grid;
+  gap: .4rem;
+  padding: .7rem;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .06);
+  transition: border-color .15s, background .15s, transform .12s;
+}
+
+:where([data-screen="lesson"]) .whyb-card:hover:not(.is-settled) {
+  border-color: var(--accent, #16D0F0);
+  transform: translateY(-2px);
+}
+
+:where([data-screen="lesson"]) .whyb-card.has-img { padding-top: 0; overflow: hidden; }
+
+:where([data-screen="lesson"]) .whyb-img {
+  width: calc(100% + 1.4rem);
+  margin: 0 -.7rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+:where([data-screen="lesson"]) .whyb-face {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  font-weight: 700;
+}
+
+:where([data-screen="lesson"]) .whyb-icon { font-size: 1.3em; }
+
+:where([data-screen="lesson"]) .whyb-card.is-settled { cursor: default; }
+
+:where([data-screen="lesson"]) .whyb-card.is-yes {
+  border-color: rgba(169, 214, 54, .6);
+  background: rgba(169, 214, 54, .12);
+}
+
+:where([data-screen="lesson"]) .whyb-card.is-no {
+  border-color: rgba(255, 90, 90, .5);
+  background: rgba(255, 90, 90, .09);
+  opacity: .9;
+}
+
+:where([data-screen="lesson"]) .whyb-why {
+  font-size: .9em;
+  font-weight: 400;
+  opacity: .9;
+  line-height: 1.5;
+}
+
+:where([data-screen="lesson"]) .whyb-note {
+  text-align: center;
+  min-height: 1.4em;
+  margin: 0;
+}
+
+/* ══════════════════════════════════════════════════
+   CompareGrid —— 並排填完一張對照表
+   ══════════════════════════════════════════════════ */
+
+:where([data-screen="lesson"]) .cgrid-wrap {
+  display: grid;
+  gap: .9rem;
+}
+
+:where([data-screen="lesson"]) .cgrid-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: center;
+}
+
+:where([data-screen="lesson"]) .cgrid-card {
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: .5rem .75rem;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .06);
+  color: inherit;
+  transition: border-color .15s, background .15s, opacity .15s;
+}
+
+:where([data-screen="lesson"]) .cgrid-card.is-selected {
+  border-color: var(--accent, #16D0F0);
+  background: rgba(22, 208, 240, .16);
+}
+
+:where([data-screen="lesson"]) .cgrid-card.is-done { opacity: .3; cursor: default; }
+
+:where([data-screen="lesson"]) .cgrid-table {
+  display: grid;
+  gap: .35rem;
+  border-radius: 12px;
+  padding: .6rem;
+  background: rgba(0, 0, 0, .16);
+}
+
+:where([data-screen="lesson"]) .cgrid-row {
+  display: grid;
+  grid-template-columns: 7.5rem repeat(var(--cgrid-cols, 3), 1fr);
+  gap: .35rem;
+}
+
+:where([data-screen="lesson"]) .cgrid-th {
+  font-weight: 800;
+  text-align: center;
+  padding: .35rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .07);
+  font-size: .95em;
+}
+
+:where([data-screen="lesson"]) .cgrid-rowhead {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  font-weight: 800;
+}
+
+:where([data-screen="lesson"]) .cgrid-rowimg {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 8px;
+  object-fit: cover;
+  flex: none;
+}
+
+:where([data-screen="lesson"]) .cgrid-cell {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  min-height: 3rem;
+  padding: .45rem .55rem;
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .15rem;
+  font-size: .92em;
+}
+
+:where([data-screen="lesson"]) .cgrid-cell.is-slot {
+  cursor: pointer;
+  border: 2px dashed rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .03);
+  transition: border-color .15s, background .15s;
+}
+
+:where([data-screen="lesson"]) .cgrid-cell.is-slot:hover:not(.is-filled) {
+  border-color: var(--accent, #16D0F0);
+}
+
+:where([data-screen="lesson"]) .cgrid-cell.is-filled {
+  border-style: solid;
+  border-color: rgba(169, 214, 54, .5);
+  background: rgba(169, 214, 54, .1);
+  cursor: default;
+}
+
+:where([data-screen="lesson"]) .cgrid-cell.is-given {
+  border: 2px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .07);
+}
+
+:where([data-screen="lesson"]) .cgrid-cell.is-blank { border: 0; }
+
+:where([data-screen="lesson"]) .cgrid-cell.is-shake {
+  animation: dualtl-shake .35s;
+  border-color: rgba(255, 90, 90, .7);
+}
+
+/* 寬螢幕：欄名在表頭，格子裡不用重複。 */
+:where([data-screen="lesson"]) .cgrid-celltag { display: none; }
+
+:where([data-screen="lesson"]) .cgrid-table.is-complete {
+  box-shadow: 0 0 0 2px rgba(169, 214, 54, .45);
+}
+
+:where([data-screen="lesson"]) .cgrid-note {
+  text-align: center;
+  min-height: 1.4em;
+  margin: 0;
+}
+
+/* 窄螢幕：整列拆成一張卡，欄名改成格子上的小標。
+   九個格子並排在手機上每格只剩三十幾 px，那不叫能用。 */
+@media (max-width: 640px) {
+  /* 同上：十二張卡在手機上會把表格整個擠出畫面。 */
+  :where([data-screen="lesson"]) .cgrid-pool {
+    max-height: 10.5rem;
+    overflow-y: auto;
+    padding: .15rem;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, .12);
+  }
+
+  :where([data-screen="lesson"]) .cgrid-card { font-size: .9em; padding: .4rem .6rem; }
+
+  /* 選擇器分數要比下面的 .cgrid-row 高，否則同分又寫在前面，
+     會被 .cgrid-row 的 display:grid 蓋掉 —— 表頭就會在手機上
+     變成三條橫槓浮在表格上面。 */
+  :where([data-screen="lesson"]) .cgrid-row.cgrid-head { display: none; }
+
+  :where([data-screen="lesson"]) .cgrid-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: .3rem;
+    padding: .5rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .04);
+  }
+
+  :where([data-screen="lesson"]) .cgrid-rowhead {
+    font-size: 1.05em;
+    padding-bottom: .15rem;
+  }
+
+  :where([data-screen="lesson"]) .cgrid-celltag {
+    display: block;
+    font-size: .78em;
+    font-weight: 800;
+    letter-spacing: .03em;
+    opacity: .6;
+  }
+
+  :where([data-screen="lesson"]) .cgrid-cell { min-height: 2.8rem; }
 }
