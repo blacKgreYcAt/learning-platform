@@ -37,6 +37,22 @@
 
   var El = G5.El, shuffle = G5.shuffle, buzz = G5.buzz;
 
+  /* 這三個元件都是靠「卡片上的字」去比對該放哪一格。
+     資料裡只要有兩張字一模一樣的卡，第一張就會被認成第二張 ——
+     畫面上看起來完全正常，但孩子放對了卻被說放錯。
+     這種「看起來沒事」的錯，一定要用程式擋。 */
+  function noDupes(who, texts) {
+    var seen = {}, dup = [];
+    texts.forEach(function (t) {
+      if (seen[t]) { if (dup.indexOf(t) < 0) dup.push(t); }
+      seen[t] = true;
+    });
+    if (dup.length) {
+      console.error(who + '：有字一樣的卡片，比對會錯配 →', dup);
+    }
+    return dup.length === 0;
+  }
+
   /* ══════════════════════════════════════════════════
      DualTimeline —— 兩條軌道的年表
      ══════════════════════════════════════════════════
@@ -60,6 +76,7 @@
     this.askPick = opts.askPick || '先點一張卡片，再點它要放的格子。';
 
     var fill = this.events.filter(function (e) { return !e.given; });
+    noDupes('DualTimeline', fill.map(function (e) { return e.text; }));
     this.pool = shuffle(fill.map(function (e) { return e.text; }));
     this.total = fill.length;
     this.selected = null;
@@ -68,8 +85,6 @@
 
   DualTimeline.prototype.mount = function (container) {
     var self = this;
-    var cells = {};   // 'year|track' → { el, ev }
-
     this.poolEl = El('div', { class: 'dualtl-pool' });
     this.note = El('p', { class: 'dualtl-note', role: 'status' }, this.askPick);
 
@@ -114,7 +129,7 @@
         }
 
         /* 這一年這一邊沒有事件：畫一條延續的線，不是空白。
-           空白會讓孩子以為「那時候什麼都沒發生」，其實是那個政權還在continue。 */
+           空白會讓孩子以為「那時候什麼都沒發生」，其實是那個政權還在繼續。 */
         if (!ev) {
           row.append(El('span', { class: 'dualtl-cell is-blank' },
             El('span', { class: 'dualtl-line' })));
@@ -127,9 +142,10 @@
         }
 
         var body = El('span', { class: 'dualtl-body' }, '　');
-        var cell = El('button', { class: 'dualtl-cell is-slot', type: 'button' },
-          body);
-        cells[year + '|' + t.id] = { el: cell, ev: ev };
+        var cell = El('button', {
+          class: 'dualtl-cell is-slot', type: 'button',
+          'aria-label': year + '　' + t.label + '　還沒填',
+        }, body);
 
         cell.addEventListener('click', function () {
           if (!self.selected) { self.note.textContent = self.askPick; return; }
@@ -203,6 +219,7 @@
     this.askMore = opts.askMore || '還有沒有別的原因？再找找看。';
     this.found = 0;
     this.total = this.cards.filter(function (c) { return c.is; }).length;
+    noDupes('WhyBoard', this.cards.map(function (c) { return c.text; }));
   }
 
   WhyBoard.prototype.mount = function (container) {
@@ -240,9 +257,13 @@
           self.found++;
           self.note.textContent = self.found === self.total
             ? self.doneText : self.askMore;
-        } else {
+        } else if (self.found < self.total) {
           self.note.textContent = c.why;
         }
+        /* 三個都找到之後再點錯的卡，不要把總結蓋掉。
+           孩子常常是「找齊了，再把剩下的點開來看看」，
+           那一句總結才是這一題真正要教的東西，不能被最後一張錯卡洗掉。
+           （錯的理由還是會寫在那張卡自己身上，看得到。） */
       });
 
       board.append(card);
@@ -275,6 +296,7 @@
     this.askPick = opts.askPick || '先點一張卡片，再點它要放的格子。';
 
     var fill = this.cells.filter(function (c) { return !c.given; });
+    noDupes('CompareGrid', fill.map(function (c) { return c.text; }));
     this.pool = shuffle(fill.map(function (c) { return c.text; }));
     this.total = fill.length;
     this.selected = null;
@@ -349,8 +371,10 @@
         }
 
         var body = El('span', { class: 'cgrid-body' }, '　');
-        var btn = El('button', { class: 'cgrid-cell is-slot', type: 'button' },
-          tag, body);
+        var btn = El('button', {
+          class: 'cgrid-cell is-slot', type: 'button',
+          'aria-label': r.label + '　' + col.label + '　還沒填',
+        }, tag, body);
 
         btn.addEventListener('click', function () {
           if (!self.selected) { self.note.textContent = self.askPick; return; }
