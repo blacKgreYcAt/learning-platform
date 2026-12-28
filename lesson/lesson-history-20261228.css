@@ -187,7 +187,19 @@
     overflow-y: auto;
     padding: .15rem;
     border-radius: 10px;
-    background: rgba(0, 0, 0, .12);
+    /* 限高還不夠。自然科那張五列四欄的表在手機上有兩千多 px 高，
+       卡片區釘在最上面，孩子點一張卡要往下捲兩個畫面才看得到格子，
+       放完再捲回來拿下一張 —— 十五格就是十五趟來回。
+       所以卡片區改成跟著畫面走，點卡和放卡永遠在同一屏。
+       top 要讓開殼的 .shell-bar（fixed，53px）；
+       獨立頁沒有那條頂欄，會變成往下 56px 才吸住，看起來沒問題。
+       背景不能半透明 —— 下面的表格會透出來疊在卡片上。 */
+    position: sticky;
+    top: 3.5rem;
+    z-index: 3;
+    background: rgba(10, 20, 26, .97);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 .45rem .7rem rgba(0, 0, 0, .35);
   }
 
   .dualtl-card { font-size: .9em; padding: .4rem .6rem; }
@@ -422,7 +434,19 @@
     overflow-y: auto;
     padding: .15rem;
     border-radius: 10px;
-    background: rgba(0, 0, 0, .12);
+    /* 限高還不夠。自然科那張五列四欄的表在手機上有兩千多 px 高，
+       卡片區釘在最上面，孩子點一張卡要往下捲兩個畫面才看得到格子，
+       放完再捲回來拿下一張 —— 十五格就是十五趟來回。
+       所以卡片區改成跟著畫面走，點卡和放卡永遠在同一屏。
+       top 要讓開殼的 .shell-bar（fixed，53px）；
+       獨立頁沒有那條頂欄，會變成往下 56px 才吸住，看起來沒問題。
+       背景不能半透明 —— 下面的表格會透出來疊在卡片上。 */
+    position: sticky;
+    top: 3.5rem;
+    z-index: 3;
+    background: rgba(10, 20, 26, .97);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 .45rem .7rem rgba(0, 0, 0, .35);
   }
 
   .cgrid-card { font-size: .9em; padding: .4rem .6rem; }

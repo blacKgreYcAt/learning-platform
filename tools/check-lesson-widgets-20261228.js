@@ -59,6 +59,11 @@ const shipped = new Set(
 let bad = 0;
 const fail = (where, msg) => { bad++; console.log('  ✗ ' + where + '：' + msg); };
 
+/* 跳過某一項檢查的時候一定要印出來。
+   不印的話「沒有錯誤訊息」會被當成「檢查過了」——
+   最危險的檢查是那種靜默通過、其實根本沒跑的。 */
+const skip = (where, msg) => { console.log('  · ' + where + '：' + msg + '（跳過）'); };
+
 for (const f of FILES) {
   if (!shipped.has(f)) continue;
   sandbox.window.LESSON_PACKS = [];
@@ -137,8 +142,17 @@ for (const f of FILES) {
         fail(at, '轉折點的年份 ' + opts.pivot.year + ' 不在 years 裡，橫幅不會出現');
       }
       /* 年代要由早到晚，不然孩子讀起來是亂的 */
-      const ys = (opts.years || []).map(Number);
-      if (ys.some((y, i) => i && y <= ys[i - 1])) fail(at, 'years 沒有由早排到晚');
+      /* 年代遞增這一條，只有在 years 全是數字的時候才檢查得到。
+         自然科的月相用的是「初一、初八、十五、廿二」，Number() 得到 NaN，
+         而 NaN <= NaN 永遠是 false —— 這一條會安靜地通過，
+         看起來檢查了其實沒有。所以先判斷，不是數字就明講跳過。 */
+      const raw = opts.years || [];
+      const ys = raw.map(Number);
+      if (ys.length && ys.every((y) => !isNaN(y))) {
+        if (ys.some((y, i) => i && y <= ys[i - 1])) fail(at, 'years 沒有由早排到晚');
+      } else {
+        skip(at, 'years 不是數字（' + raw.join('、') + '），先後順序程式比不了');
+      }
       if (!(opts.events || []).some((e) => !e.given)) fail(at, '沒有任何一格要填');
     }
 
