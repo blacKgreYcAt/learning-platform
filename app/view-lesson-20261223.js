@@ -171,15 +171,33 @@
     var key = params.subject || q.subject;
     var uid = params.unit || q.unit;
 
-    /* 只給 unit、沒給科目也要能進去 —— 舊的深連結是那樣寫的 */
+    /* 兩種進法要分開處理，不能混在同一個迴圈裡：
+       有給科目  → 課一定要在那一科裡面找。跨科找到的不算。
+       沒給科目  → 舊的深連結（闖關站的「先看教學」）只帶 unit，
+                   那時候才去所有科裡面找是誰的。
+
+       原本兩種寫在同一個 forEach 裡：pack 用科目決定，hit 卻一路跨科找，
+       兩邊對不上的時候會畫出「社會・單元 1　動物世界」——
+       社會的殼裝自然的課，標題還是社會。孩子看到的是別科的內容。
+       #/lesson/social?unit=k5a-sci-animals 就重現得出來。 */
     var pack = null, hit = null;
-    live.forEach(function (p) {
-      if (!pack && key && p.key === key) pack = p;
-      if (!hit && uid) {
-        var u = p.units.filter(function (x) { return x.id === uid; })[0];
-        if (u) { hit = u; if (!key) pack = p; }
+    if (key) {
+      live.forEach(function (p) { if (!pack && p.key === key) pack = p; });
+      if (pack && uid) {
+        hit = pack.units.filter(function (x) { return x.id === uid; })[0] || null;
+        /* 科目有、課不在這一科 —— 網址壞了。不要猜，退回這一科的單元清單。 */
+        if (!hit && window.console && console.warn) {
+          console.warn('引導式教學：「' + pack.subject + '」裡沒有單元 ' + uid
+            + '，不跨科去找別人的課。改顯示這一科的單元清單。');
+        }
       }
-    });
+    } else if (uid) {
+      live.forEach(function (p) {
+        if (hit) return;
+        var u = p.units.filter(function (x) { return x.id === uid; })[0];
+        if (u) { hit = u; pack = p; }
+      });
+    }
 
     if (uid && hit && pack) {
       var onExit = function () { window.Router.go('/lesson/' + pack.key); };
