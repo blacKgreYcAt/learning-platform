@@ -9,6 +9,7 @@
  *   lesson/lesson-5b-20261109.css
  *   lesson/lesson-place-20261225.css
  *   lesson/lesson-history-20261228.css
+ *   lesson/lesson-timeorder-20261229.css
  *
  * 每一條選擇器都加了 :where([data-screen="lesson"])，所以這一份只會在那個畫面裡生效，
  * 可以無條件載入，不需要 Shell.useStyles() 開關。
@@ -2009,4 +2010,311 @@
   }
 
   :where([data-screen="lesson"]) .cgrid-cell { min-height: 2.8rem; }
+}
+
+
+/* ══════ lesson/lesson-timeorder-20261229.css ══════ */
+/* 引導式教學　時間軸排序的樣式（2026-12-29）
+ *
+ * 搭 engine/g5-widgets-timeorder-20261229.js。
+ * 顏色一律沿用現有的：強調色 --accent（預設 #16D0F0），
+ * 答對用 169,214,54 那組綠，答錯用 255,90,90。沒有新開一組配色。
+ *
+ * 手機優先。兒子是在手機和平板上玩的，時間軸一律直的往下排 ——
+ * 橫的在 375px 寬的螢幕上，七格擠成每格 40px，字根本看不清楚。
+ */
+
+:where([data-screen="lesson"]) .tord-wrap {
+  display: grid;
+  gap: .9rem;
+}
+
+/* ── 最早 → 最晚 的方向提示 ──────────────────────
+   沒有這一行，孩子不知道該從上面排還是下面排。 */
+:where([data-screen="lesson"]) .tord-ends {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  opacity: .75;
+}
+
+:where([data-screen="lesson"]) .tord-arrow {
+  color: var(--accent, #16D0F0);
+  font-size: 1.1rem;
+}
+
+/* ── 還沒排的卡片 ──────────────────────────────── */
+:where([data-screen="lesson"]) .tord-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: center;
+}
+
+:where([data-screen="lesson"]) .tord-card {
+  font: inherit;
+  font-weight: 700;
+  cursor: grab;
+  padding: .55rem .85rem;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .06);
+  color: inherit;
+  text-align: left;
+  transition: border-color .15s, background .15s, opacity .15s, transform .15s;
+  /* 拖的時候不要讓瀏覽器去捲頁面。沒有這一行，在手機上一拖就變成捲動，
+     卡片完全拖不動。 */
+  touch-action: none;
+}
+
+:where([data-screen="lesson"]) .tord-card:hover:not(:disabled) { border-color: rgba(255, 255, 255, .45); }
+
+:where([data-screen="lesson"]) .tord-card.is-selected {
+  border-color: var(--accent, #16D0F0);
+  background: rgba(22, 208, 240, .16);
+}
+
+/* 正在拖：原卡留在原地變淡，跟著手指走的是另外那個影子。
+   把原卡直接搬走的話，版面會在拖的過程中整個跳動。 */
+:where([data-screen="lesson"]) .tord-card.is-lifted { opacity: .3; }
+
+:where([data-screen="lesson"]) .tord-card.is-done {
+  opacity: .32;
+  cursor: default;
+  border-style: dashed;
+}
+
+/* 同一格連錯兩次才會跳。一次就給等於沒讓他想。 */
+:where([data-screen="lesson"]) .tord-card.is-hint {
+  border-color: var(--accent, #16D0F0);
+  animation: tord-hint 1.1s ease-in-out infinite;
+}
+
+@keyframes tord-hint {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+
+:where([data-screen="lesson"]) .tord-card.is-shake { animation: tord-shake .42s; }
+
+@keyframes tord-shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-6px); }
+  40%      { transform: translateX(6px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+
+/* 跟著手指走的影子。pointer-events:none 很重要 ——
+   沒有它，elementFromPoint 只會看到影子自己，永遠偵測不到底下的時間軸。 */
+:where([data-screen="lesson"]) .tord-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  padding: .55rem .85rem;
+  border-radius: 10px;
+  border: 2px solid var(--accent, #16D0F0);
+  background: rgba(22, 208, 240, .22);
+  backdrop-filter: blur(3px);
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .45);
+  transform: rotate(-2deg);
+}
+
+/* ── 時間軸 ──────────────────────────────────── */
+:where([data-screen="lesson"]) .tord-track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .4rem;
+  border-radius: 14px;
+  padding: .5rem;
+  border: 2px dashed transparent;
+  transition: border-color .15s, background .15s;
+}
+
+/* 拖到軌道上方的時候整條亮起來：整條都可以放，不是只有那一小格。
+   小螢幕上要把卡片準確丟進一個 40px 高的格子裡，對十歲的手指太苛了。 */
+:where([data-screen="lesson"]) .tord-track.is-over {
+  border-color: var(--accent, #16D0F0);
+  background: rgba(22, 208, 240, .07);
+}
+
+:where([data-screen="lesson"]) .tord-step { display: block; }
+
+:where([data-screen="lesson"]) .tord-slot {
+  font: inherit;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 48px;          /* 手指點得到的最小高度 */
+  padding: .5rem .7rem;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .03);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+
+:where([data-screen="lesson"]) .tord-slot:disabled { cursor: default; }
+
+/* 現在要填的那一格。只有一格會亮，問題永遠只有一個：接下來是哪一件？ */
+:where([data-screen="lesson"]) .tord-slot.is-open {
+  border-color: var(--accent, #16D0F0);
+  border-style: dashed;
+  background: rgba(22, 208, 240, .08);
+}
+
+:where([data-screen="lesson"]) .tord-slot.is-filled {
+  border-color: rgba(169, 214, 54, .55);
+  background: rgba(169, 214, 54, .1);
+  border-style: solid;
+}
+
+:where([data-screen="lesson"]) .tord-num {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: .78rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, .1);
+}
+
+:where([data-screen="lesson"]) .tord-slot.is-filled .tord-num {
+  background: rgba(169, 214, 54, .3);
+}
+
+:where([data-screen="lesson"]) .tord-slot-body {
+  display: grid;
+  gap: .1rem;
+  min-width: 0;
+}
+
+/* 年代。卡片上不印，放對了才翻出來 —— 年代是獎品不是線索。 */
+:where([data-screen="lesson"]) .tord-when {
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: .05em;
+  color: var(--accent, #16D0F0);
+}
+
+:where([data-screen="lesson"]) .tord-what {
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+:where([data-screen="lesson"]) .tord-track.is-complete .tord-slot {
+  border-color: rgba(169, 214, 54, .7);
+}
+
+/* ── 排錯時的引導問題 ──────────────────────────── */
+:where([data-screen="lesson"]) .tord-ask {
+  display: grid;
+  gap: .55rem;
+  padding: .8rem .9rem;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 90, 90, .4);
+  border-left-width: 6px;
+  background: rgba(255, 90, 90, .07);
+}
+
+:where([data-screen="lesson"]) .tord-ask[hidden] { display: none; }
+
+/* 他剛才選的那一張。問題要有個著力點，不然像在問空氣。 */
+:where([data-screen="lesson"]) .tord-ask-picked {
+  margin: 0;
+  font-size: .78rem;
+  opacity: .7;
+}
+
+:where([data-screen="lesson"]) .tord-ask-q {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+:where([data-screen="lesson"]) .tord-ask-opts {
+  display: grid;
+  gap: .4rem;
+}
+
+:where([data-screen="lesson"]) .tord-ask-opt {
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  padding: .55rem .75rem;
+  border-radius: 9px;
+  border: 2px solid rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .05);
+  color: inherit;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+
+:where([data-screen="lesson"]) .tord-ask-opt:hover:not(:disabled) { border-color: rgba(255, 255, 255, .4); }
+:where([data-screen="lesson"]) .tord-ask-opt:disabled { cursor: default; opacity: .6; }
+
+:where([data-screen="lesson"]) .tord-ask-opt.is-right {
+  opacity: 1;
+  border-color: rgba(169, 214, 54, .8);
+  background: rgba(169, 214, 54, .16);
+}
+
+:where([data-screen="lesson"]) .tord-ask-opt.is-wrong {
+  opacity: 1;
+  border-color: rgba(255, 90, 90, .8);
+  background: rgba(255, 90, 90, .14);
+}
+
+:where([data-screen="lesson"]) .tord-ask-say {
+  margin: 0;
+  line-height: 1.7;
+  font-size: .9rem;
+}
+
+:where([data-screen="lesson"]) .tord-ask-say.is-right { color: rgba(169, 214, 54, .95); }
+
+/* ── 下面那句話 ──────────────────────────────── */
+:where([data-screen="lesson"]) .tord-note {
+  margin: 0;
+  line-height: 1.7;
+  font-size: .9rem;
+  opacity: .9;
+  min-height: 1.7em;         /* 話變長變短的時候版面不要跳 */
+}
+
+:where([data-screen="lesson"]) .tord-again {
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  padding: .6rem 1.4rem;
+  border-radius: 999px;
+  border: 2px solid var(--accent, #16D0F0);
+  background: rgba(22, 208, 240, .14);
+  color: inherit;
+}
+
+/* 拖的時候不要讓使用者選到字 —— 長按會跳出「拷貝／查詢」選單，
+   那個選單一出來拖拉就斷了。 */
+:where([data-screen="lesson"]) .tord-wrap.is-dragging {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where([data-screen="lesson"]) .tord-card,
+:where([data-screen="lesson"]) .tord-card.is-hint,
+:where([data-screen="lesson"]) .tord-slot,
+:where([data-screen="lesson"]) .tord-ask-opt { transition: none; animation: none; }
 }

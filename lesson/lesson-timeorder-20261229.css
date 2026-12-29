@@ -1,0 +1,304 @@
+/* 引導式教學　時間軸排序的樣式（2026-12-29）
+ *
+ * 搭 engine/g5-widgets-timeorder-20261229.js。
+ * 顏色一律沿用現有的：強調色 --accent（預設 #16D0F0），
+ * 答對用 169,214,54 那組綠，答錯用 255,90,90。沒有新開一組配色。
+ *
+ * 手機優先。兒子是在手機和平板上玩的，時間軸一律直的往下排 ——
+ * 橫的在 375px 寬的螢幕上，七格擠成每格 40px，字根本看不清楚。
+ */
+
+.tord-wrap {
+  display: grid;
+  gap: .9rem;
+}
+
+/* ── 最早 → 最晚 的方向提示 ──────────────────────
+   沒有這一行，孩子不知道該從上面排還是下面排。 */
+.tord-ends {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  opacity: .75;
+}
+
+.tord-arrow {
+  color: var(--accent, #16D0F0);
+  font-size: 1.1rem;
+}
+
+/* ── 還沒排的卡片 ──────────────────────────────── */
+.tord-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: center;
+}
+
+.tord-card {
+  font: inherit;
+  font-weight: 700;
+  cursor: grab;
+  padding: .55rem .85rem;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .06);
+  color: inherit;
+  text-align: left;
+  transition: border-color .15s, background .15s, opacity .15s, transform .15s;
+  /* 拖的時候不要讓瀏覽器去捲頁面。沒有這一行，在手機上一拖就變成捲動，
+     卡片完全拖不動。 */
+  touch-action: none;
+}
+
+.tord-card:hover:not(:disabled) { border-color: rgba(255, 255, 255, .45); }
+
+.tord-card.is-selected {
+  border-color: var(--accent, #16D0F0);
+  background: rgba(22, 208, 240, .16);
+}
+
+/* 正在拖：原卡留在原地變淡，跟著手指走的是另外那個影子。
+   把原卡直接搬走的話，版面會在拖的過程中整個跳動。 */
+.tord-card.is-lifted { opacity: .3; }
+
+.tord-card.is-done {
+  opacity: .32;
+  cursor: default;
+  border-style: dashed;
+}
+
+/* 同一格連錯兩次才會跳。一次就給等於沒讓他想。 */
+.tord-card.is-hint {
+  border-color: var(--accent, #16D0F0);
+  animation: tord-hint 1.1s ease-in-out infinite;
+}
+
+@keyframes tord-hint {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+
+.tord-card.is-shake { animation: tord-shake .42s; }
+
+@keyframes tord-shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-6px); }
+  40%      { transform: translateX(6px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+
+/* 跟著手指走的影子。pointer-events:none 很重要 ——
+   沒有它，elementFromPoint 只會看到影子自己，永遠偵測不到底下的時間軸。 */
+.tord-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  padding: .55rem .85rem;
+  border-radius: 10px;
+  border: 2px solid var(--accent, #16D0F0);
+  background: rgba(22, 208, 240, .22);
+  backdrop-filter: blur(3px);
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .45);
+  transform: rotate(-2deg);
+}
+
+/* ── 時間軸 ──────────────────────────────────── */
+.tord-track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .4rem;
+  border-radius: 14px;
+  padding: .5rem;
+  border: 2px dashed transparent;
+  transition: border-color .15s, background .15s;
+}
+
+/* 拖到軌道上方的時候整條亮起來：整條都可以放，不是只有那一小格。
+   小螢幕上要把卡片準確丟進一個 40px 高的格子裡，對十歲的手指太苛了。 */
+.tord-track.is-over {
+  border-color: var(--accent, #16D0F0);
+  background: rgba(22, 208, 240, .07);
+}
+
+.tord-step { display: block; }
+
+.tord-slot {
+  font: inherit;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 48px;          /* 手指點得到的最小高度 */
+  padding: .5rem .7rem;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .03);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+
+.tord-slot:disabled { cursor: default; }
+
+/* 現在要填的那一格。只有一格會亮，問題永遠只有一個：接下來是哪一件？ */
+.tord-slot.is-open {
+  border-color: var(--accent, #16D0F0);
+  border-style: dashed;
+  background: rgba(22, 208, 240, .08);
+}
+
+.tord-slot.is-filled {
+  border-color: rgba(169, 214, 54, .55);
+  background: rgba(169, 214, 54, .1);
+  border-style: solid;
+}
+
+.tord-num {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: .78rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, .1);
+}
+
+.tord-slot.is-filled .tord-num {
+  background: rgba(169, 214, 54, .3);
+}
+
+.tord-slot-body {
+  display: grid;
+  gap: .1rem;
+  min-width: 0;
+}
+
+/* 年代。卡片上不印，放對了才翻出來 —— 年代是獎品不是線索。 */
+.tord-when {
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: .05em;
+  color: var(--accent, #16D0F0);
+}
+
+.tord-what {
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.tord-track.is-complete .tord-slot {
+  border-color: rgba(169, 214, 54, .7);
+}
+
+/* ── 排錯時的引導問題 ──────────────────────────── */
+.tord-ask {
+  display: grid;
+  gap: .55rem;
+  padding: .8rem .9rem;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 90, 90, .4);
+  border-left-width: 6px;
+  background: rgba(255, 90, 90, .07);
+}
+
+.tord-ask[hidden] { display: none; }
+
+/* 他剛才選的那一張。問題要有個著力點，不然像在問空氣。 */
+.tord-ask-picked {
+  margin: 0;
+  font-size: .78rem;
+  opacity: .7;
+}
+
+.tord-ask-q {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.tord-ask-opts {
+  display: grid;
+  gap: .4rem;
+}
+
+.tord-ask-opt {
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  padding: .55rem .75rem;
+  border-radius: 9px;
+  border: 2px solid rgba(255, 255, 255, .18);
+  background: rgba(255, 255, 255, .05);
+  color: inherit;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+
+.tord-ask-opt:hover:not(:disabled) { border-color: rgba(255, 255, 255, .4); }
+.tord-ask-opt:disabled { cursor: default; opacity: .6; }
+
+.tord-ask-opt.is-right {
+  opacity: 1;
+  border-color: rgba(169, 214, 54, .8);
+  background: rgba(169, 214, 54, .16);
+}
+
+.tord-ask-opt.is-wrong {
+  opacity: 1;
+  border-color: rgba(255, 90, 90, .8);
+  background: rgba(255, 90, 90, .14);
+}
+
+.tord-ask-say {
+  margin: 0;
+  line-height: 1.7;
+  font-size: .9rem;
+}
+
+.tord-ask-say.is-right { color: rgba(169, 214, 54, .95); }
+
+/* ── 下面那句話 ──────────────────────────────── */
+.tord-note {
+  margin: 0;
+  line-height: 1.7;
+  font-size: .9rem;
+  opacity: .9;
+  min-height: 1.7em;         /* 話變長變短的時候版面不要跳 */
+}
+
+.tord-again {
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  padding: .6rem 1.4rem;
+  border-radius: 999px;
+  border: 2px solid var(--accent, #16D0F0);
+  background: rgba(22, 208, 240, .14);
+  color: inherit;
+}
+
+/* 拖的時候不要讓使用者選到字 —— 長按會跳出「拷貝／查詢」選單，
+   那個選單一出來拖拉就斷了。 */
+.tord-wrap.is-dragging {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tord-card,
+  .tord-card.is-hint,
+  .tord-slot,
+  .tord-ask-opt { transition: none; animation: none; }
+}

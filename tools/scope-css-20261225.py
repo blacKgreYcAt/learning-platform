@@ -62,6 +62,7 @@ VIEWS = {
         'lesson/lesson-5b-20261109.css',
         'lesson/lesson-place-20261225.css',
         'lesson/lesson-history-20261228.css',
+        'lesson/lesson-timeorder-20261229.css',
     ],
     'quest': [
         'splat-apps-20261104.css',

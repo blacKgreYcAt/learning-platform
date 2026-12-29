@@ -19,7 +19,7 @@
  * 想要立刻生效就把下面的 CACHE 版本號往上加，舊快取會整個砍掉重來。
  */
 
-var CACHE = 'xueba-20261224-36';   /* ← 改版時把尾巴的數字加一 */
+var CACHE = 'xueba-20261224-37';   /* ← 改版時把尾巴的數字加一 */
 var PREFIX = 'xueba-';
 
 /* 開機就會用到的東西，裝好的時候先全部抓下來。
@@ -39,6 +39,7 @@ var PRECACHE = [
   '/engine/g5-widgets-20261109.js',
   '/engine/g5-widgets-5b-20261109.js',
   '/engine/g5-widgets-history-20261228.js',
+  '/engine/g5-widgets-timeorder-20261229.js',
   '/math-science-app/g5-unit01-linechart-20260807.js',
   '/math-science-app/g5-unit02-factors-20260807.js',
   '/math-science-app/g5-unit03-plane-20260808.js',
