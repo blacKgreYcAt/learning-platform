@@ -19,7 +19,7 @@
  * 想要立刻生效就把下面的 CACHE 版本號往上加，舊快取會整個砍掉重來。
  */
 
-var CACHE = 'xueba-20261224-31';   /* ← 改版時把尾巴的數字加一 */
+var CACHE = 'xueba-20261224-33';   /* ← 改版時把尾巴的數字加一 */
 var PREFIX = 'xueba-';
 
 /* 開機就會用到的東西，裝好的時候先全部抓下來。
@@ -52,7 +52,7 @@ var PRECACHE = [
   '/lesson/data/math-5a-kang-20261109.js',
   '/lesson/data/science-5a-kang-20261228.js',
   '/lesson/data/social-5a-kang-20261228.js',
-  '/lesson/data/chinese-5a-20261228.js',
+  '/lesson/data/chinese-5a-20261229.js',
   '/lesson/data/science-5b-kang-20261109.js',
   '/lesson/data/social-5b-kang-20261109.js',
   '/lesson/data/chinese-5b-20261110.js',
@@ -62,14 +62,14 @@ var PRECACHE = [
   '/lesson/data/math-5b-hanlin-20261225.js',
   '/app/view-lesson-20261223.js',
   '/handwrite-20261224.js',
-  '/quest/data/science-5a-kang-20261105.js',
-  '/quest/data/social-5a-kang-20261224.js',
+  '/quest/data/science-5a-kang-20261229.js',
+  '/quest/data/social-5a-kang-20261229.js',
   '/chain/chain-20261224.css',
   '/chain/data/chain-social-5a-20261224.js',
   '/chain/data/chain-science-5a-20261224.js',
   '/chain/data/chain-science-5b-20261224.js',
   '/chain/data/chain-math-5a-20261225.js',
-  '/chain/data/chain-chinese-5a-20261226.js',
+  '/chain/data/chain-chinese-5a-20261229.js',
   '/chain/data/chain-chinese-5b-20261226.js',
   '/chain/data/chain-social-5a-more-20261226.js',
   '/chain/data/chain-social-5b-20261226.js',
