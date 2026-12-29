@@ -94,21 +94,41 @@
     }
 
     /* ── 一張卡 ── */
-    function card(item, href, note) {
-      var r = toRoute(href);
-      var a = el('a', 'item');
-      a.href = r.href;
-      if (r.external) a.rel = 'noopener';
-      a.innerHTML =
-        '<span class="item-ico" style="background-image:url(\'' + esc(item.icon) + '\')"></span>' +
+    function cardInner(item, note, noteCls) {
+      return '<span class="item-ico" style="background-image:url(\'' + esc(item.icon) + '\')"></span>' +
         '<span class="item-txt">' +
           '<span class="item-title">' + esc(item.title) +
             (item.tag ? '<span class="item-tag">' + esc(item.tag) + '</span>' : '') +
           '</span>' +
           '<span class="item-desc">' + esc(item.desc) + '</span>' +
-          (note ? '<span class="item-note">' + esc(note) + '</span>' : '') +
+          (note ? '<span class="' + (noteCls || 'item-note') + '">' + esc(note) + '</span>' : '') +
         '</span>';
+    }
+
+    function card(item, href, note) {
+      var r = toRoute(href);
+      var a = el('a', 'item');
+      a.href = r.href;
+      if (r.external) a.rel = 'noopener';
+      a.innerHTML = cardInner(item, note);
       return a;
+    }
+
+    /* 還沒做的那一格。
+       用 <button> 不用 <a>：它沒有地方可以去，做成連結只會讓人點了之後
+       跳到一頁空的。讀螢幕的輔助工具也會照 aria-disabled 唸「無法使用」。 */
+    function pendingCard(item, gradeLabel) {
+      var b = el('button', 'item is-pending');
+      b.type = 'button';
+      b.setAttribute('aria-disabled', 'true');
+      b.innerHTML = cardInner(item, '🚧 還在做', 'item-note is-pending-note');
+      b.addEventListener('click', function () {
+        var at = S.livesAt(item);
+        var msg = '「' + item.title + '」' + gradeLabel + '還在做，還沒有東西可以點。';
+        if (at.length) msg += '　現在有的是：' + at.join('、') + '。';
+        if (window.Shell && Shell.toast) Shell.toast(msg);
+      });
+      return b;
     }
 
     /* ── 書架一：跟著課本走 ── */
@@ -136,18 +156,30 @@
         box1.append(blank);
       }
 
+      var gradeLabel = setup.grade + ' 年級' + termName;
+
       S.subjects.forEach(function (sub) {
         var live = S.liveItems(sub, k);
-        var wrap = el('div', 'subject' + (live.length ? '' : ' is-blank'));
+        var pending = S.pendingItems(sub, k);
+        /* is-blank 會把格線版型關掉（底下只有一句話，不需要格子）。
+           只有反灰卡片的時候仍然要格線，不然卡片會被拉成整列那麼寬。
+           標題列變淡是另一回事，用 is-dim。 */
+        var wrap = el('div', 'subject'
+          + (live.length || pending.length ? '' : ' is-blank')
+          + (live.length ? '' : ' is-dim'));
         var bar = el('div', 'subject-bar');
         bar.innerHTML = '<span class="dot" style="background:' + sub.color + '"></span>' +
           sub.icon + ' ' + esc(sub.name) +
-          '<span class="count">' + (live.length ? live.length + ' 項' : '製作中') + '</span>';
+          '<span class="count">' + (live.length ? live.length + ' 項' : '製作中') +
+            (pending.length ? '<span class="count-pending">＋' + pending.length + ' 還在做</span>' : '') +
+          '</span>';
         var row = el('div', 'row');
-        if (!live.length) row.append(el('div', 'blank', '這一格還沒做。'));
-        else live.forEach(function (it) {
+        if (!live.length && !pending.length) row.append(el('div', 'blank', '這一格還沒做。'));
+        live.forEach(function (it) {
           row.append(card(it, S.hrefOf(it, k), S.slotOf(it, k)));
         });
+        /* 還沒做的排在後面，不要卡在能玩的前面 */
+        pending.forEach(function (it) { row.append(pendingCard(it, gradeLabel)); });
         wrap.append(bar, row);
         box1.append(wrap);
       });

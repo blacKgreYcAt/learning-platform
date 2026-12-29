@@ -104,6 +104,28 @@
 
     refreshChip: refreshChip,
 
+    /* ── 小提示 ───────────────────────────────────────
+       點到還沒做好的東西時，用這個講一句話就好。
+       不用 alert：alert 會擋住整個畫面，小孩還要再按一次確定。
+       同時只會有一個，再點一次就換成新的那一句。 */
+    toast: function (msg) {
+      var old = document.querySelector('.shell-toast');
+      if (old) old.remove();
+      var t = el('div', 'shell-toast');
+      t.setAttribute('role', 'status');
+      t.textContent = msg;
+      document.body.append(t);
+      /* 先掛上去再加 class，動畫才跑得起來 */
+      requestAnimationFrame(function () { t.classList.add('is-on'); });
+      var kill = function () {
+        t.classList.remove('is-on');
+        setTimeout(function () { if (t.parentNode) t.remove(); }, 260);
+      };
+      var timer = setTimeout(kill, 3600);
+      t.addEventListener('click', function () { clearTimeout(timer); kill(); });
+      return t;
+    },
+
     /* ── 同源 iframe：把還沒原生化的頁面掛進來 ──────────
        回傳 iframe 節點，載入完成後會自動把它自己的頁首藏掉。 */
     frame: function (url, opts) {

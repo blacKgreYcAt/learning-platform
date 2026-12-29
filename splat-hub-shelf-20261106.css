@@ -171,6 +171,42 @@ body::before {
   margin-top: 6px;
 }
 
+/* ── 還沒做的那一格（2026-12-29）────────────────────
+   看得到但點不動。小孩看不到的東西不會問，只會以為網站就長這樣；
+   排出來反灰，他才知道那裡以後會有東西。
+   外層是 <button> 不是 <a>，所以這裡要把按鈕的預設值壓掉。 */
+.item.is-pending {
+  width: 100%;
+  background: var(--ink-bg2);
+  border-style: dashed;
+  border-color: rgba(143, 168, 178, .45);
+  box-shadow: none;
+  cursor: pointer;
+  opacity: .6;
+}
+/* 只把圖示轉灰，不要整張卡下 filter ——
+   filter 會連帶把裡面的 🚧 也變成一塊灰糊，而且子元素沒辦法取消父層的 filter。 */
+.item.is-pending .item-ico { filter: grayscale(1); opacity: .75; }
+/* 反灰但不要變得看不見：hover 稍微亮一點，讓小孩知道這一格還是點得到 */
+.item.is-pending:hover,
+.item.is-pending:focus-visible {
+  transform: none;
+  box-shadow: none;
+  opacity: .78;
+}
+.item.is-pending:active { transform: translate(1px, 1px); box-shadow: none; }
+.item-note.is-pending-note { color: var(--ink-dim); }
+
+.subject-bar .count-pending {
+  margin-left: 8px;
+  font-weight: 700;
+  color: rgba(143, 168, 178, .75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item.is-pending { transition: none; }
+}
+
 /* ── 空狀態 ────────────────────────────────────────── */
 .blank {
   border: 3px dashed rgba(143, 168, 178, .35);
@@ -182,6 +218,9 @@ body::before {
 }
 .blank b { color: var(--ink-text); }
 
+/* is-dim 是殼在用的；is-blank 留著給舊的 index-shelf-20261106.html，
+   那一頁沒有反灰卡片的概念，拿掉的話它的標題列會不再變淡。 */
+.subject.is-dim .subject-bar,
 .subject.is-blank .subject-bar { opacity: .5; }
 .subject.is-blank .row { display: block; }
 

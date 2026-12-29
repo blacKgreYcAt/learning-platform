@@ -316,6 +316,28 @@ window.SHELF = {
       .filter((it) => it.grades !== 'any').length, 0);
   },
 
+  /**
+   * 這一格「還沒做」的項目。
+   *
+   * 2026-12-29 之前這些項目是直接不顯示的。但小孩看不到的東西不會問，
+   * 只會以為網站就長這樣。改成照樣排出來、反灰、點了說還在做，
+   * 他才知道那裡以後會有東西 —— 也才不會一直點一格空的。
+   *
+   * grades:'any' 的（能源電力廠那種）每個年級都有，不會出現在這裡。
+   */
+  pendingItems(subject, key) {
+    return subject.items.filter((it) => it.grades !== 'any' && this.slotOf(it, key) === null);
+  },
+
+  /** 這個項目現在哪些年級學期有？回傳像 ['4 年級下學期'] 的陣列 */
+  livesAt(item) {
+    if (item.grades === 'any') return [];
+    return Object.keys(item.grades).map((k) => {
+      const p = k.split('-');
+      return p[0] + ' 年級' + (p[1] === '2' ? '下' : '上') + '學期';
+    });
+  },
+
   /** 連結換掉 {grade} */
   hrefOf(item, key) {
     return item.href.replace('{grade}', key);

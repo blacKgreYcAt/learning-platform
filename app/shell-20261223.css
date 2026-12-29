@@ -153,3 +153,36 @@ body {
   .shell-chip { padding: 6px 10px; font-size: .78rem; }
   .home { padding: 16px 12px 48px; }
 }
+
+
+/* ── 小提示（2026-12-29）────────────────────────────
+   點到還沒做好的東西時跳出來講一句話，三秒多自己消失，點一下也會消失。
+   不用 alert：alert 會擋住整個畫面，小孩還要再按一次確定。 */
+.shell-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 9999;
+  /* 一定要給寬度。只寫 max-width 的話，position:fixed + left:50% 會讓
+     可用空間只剩畫面的右半邊，shrink-to-fit 算出來在手機上只有 188px。 */
+  width: min(520px, calc(100vw - 32px));
+  transform: translate(-50%, 14px);
+  opacity: 0;
+  transition: opacity .2s, transform .2s;
+  background: var(--ink-bg2);
+  color: var(--ink-text);
+  border: 3px solid var(--ink-black);
+  border-left: 7px solid var(--ink-gold);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 rgba(10, 18, 22, .55);
+  padding: 13px 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.7;
+  cursor: pointer;
+}
+.shell-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-toast { transition: opacity .2s; transform: translate(-50%, 0); }
+}
