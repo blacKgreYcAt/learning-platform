@@ -80,7 +80,7 @@ window.REVIEW_ROUTES.push({
     },
     {
       name: '第 5 關　驗收',
-      why: '前面四關做完再寫這六十題。錯的回頭對照第 1 關那五條鏈，' +
+      why: '前面四關做完再寫這七十題。錯的回頭對照第 1 關那五條鏈，' +
         '多半會發現是同一個因果沒接上。',
       items: [
         { kind: 'quest', bank: 'social-5a-kang', unit: 3, lesson: 0,
@@ -94,7 +94,7 @@ window.REVIEW_ROUTES.push({
         { kind: 'quest', bank: 'social-5a-kang', unit: 4, lesson: 2,
           title: '大航海時代對臺灣帶來什麼影響', note: '10 題' },
         { kind: 'quest', bank: 'social-5a-kang', unit: 5, lesson: 0,
-          title: '探究方法與行動', note: '10 題' },
+          title: '探究方法與行動', note: '20 題' },
       ],
     },
   ],
