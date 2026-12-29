@@ -305,6 +305,13 @@
 
     function onDown(ev) {
       if (!accepts(ev)) return;
+      /* 2026-12-29：還沒量到畫布寬度就下筆的話，pos() 會把每一個 x
+         都乘上 0，整筆畫塌成一條貼著左邊的直線，而且 page.w 也會存成 0，
+         之後永遠畫不回來。measure() 原本只在 rAF 裡跑，所以「打開就馬上寫」
+         是有可能搶在它前面的。這裡先補量一次；真的量不到就這一筆不收 ——
+         寧可漏一筆，也不要存一筆救不回來的。 */
+      if (!cssW) measure();
+      if (!cssW) return;
       ev.preventDefault();
       /* 抓住指標，手滑出畫布外還是繼續畫。某些情況（合成事件、
          指標已經放開）會丟 NotFoundError，不該讓它中斷畫線。 */

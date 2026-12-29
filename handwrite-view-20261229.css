@@ -1,0 +1,31 @@
+/* 手寫計算過程的唯讀顯示（2026-12-29）
+ *
+ * canvas 本身的外框和格線已經在 handwrite-20261224.css 的 .hw-view 裡，
+ * 這一支只加外面那一層：標題，和它跟上下文的距離。
+ * 類名一律 .hwv- 前綴，和 .hw- 一樣是全域載入，不進 Shell.useStyles()。
+ */
+
+.hwv {
+  margin: .65rem 0 0;
+  padding: 0;
+}
+
+.hwv[hidden] { display: none; }
+
+.hwv-cap {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  margin: 0 0 .3rem;
+  font-size: .78rem;
+  color: var(--dim);
+}
+
+.hwv-cap::before { content: '✏️'; }
+
+/* .hw-view 自己有 margin-top，在這裡會跟標題疊成兩段空白。
+   寬度是 JS 按筆跡的實際大小算的（不一定填滿），所以置中才不會看起來歪一邊。 */
+.hwv .hw-view {
+  margin-top: 0;
+  margin-inline: auto;
+}

@@ -19,7 +19,7 @@
  * 想要立刻生效就把下面的 CACHE 版本號往上加，舊快取會整個砍掉重來。
  */
 
-var CACHE = 'xueba-20261224-46';   /* ← 改版時把尾巴的數字加一 */
+var CACHE = 'xueba-20261224-47';   /* ← 改版時把尾巴的數字加一 */
 var PREFIX = 'xueba-';
 
 /* 開機就會用到的東西，裝好的時候先全部抓下來。
@@ -65,6 +65,7 @@ var PRECACHE = [
   '/lesson/data/math-5b-hanlin-20261225.js',
   '/app/view-lesson-20261223.js',
   '/handwrite-20261224.js',
+  '/handwrite-view-20261229.js',
   '/quest/data/science-5a-kang-20261229.js',
   '/quest/data/social-5a-kang-20261229.js',
   '/chain/chain-20261224.css',
@@ -118,6 +119,7 @@ var PRECACHE = [
   '/splat-typescale-20261109.css',
   '/app/shell-20261223.css',
   '/handwrite-20261224.css',
+  '/handwrite-view-20261229.css',
   /* 2026-12-25 階段 4b：上面那十支已經合併成下面四份帶範圍的，
      index.html 不再載它們，所以也不用快取。來源檔還留在原處，
      是給 tools/scope-css-20261225.py 讀的。 */

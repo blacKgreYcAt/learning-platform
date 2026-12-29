@@ -259,6 +259,12 @@ window.QUEST_INIT = function () {
     renderQ();
   }
 
+  /* 答錯的題目要連「他當時是怎麼算的」一起看 —— 只知道答錯，
+     改不到他真正卡住的那一步。沒有筆跡的題目會回空字串。 */
+  function hwSlot(q, cap) {
+    return window.HandwriteView ? window.HandwriteView.slot(q, cap) : '';
+  }
+
   /* 手寫計算區：一次只掛一個，換題先拆掉舊的，不然 canvas 會越疊越多 */
   var hw = null;
   function mountHandwrite(questionText) {
@@ -361,10 +367,12 @@ window.QUEST_INIT = function () {
       html += '<h2>錯題複習（' + run.wrong.length + '）</h2><div class="review">' +
         run.wrong.map(function (w) {
           return '<div class="ri"><div class="ri-q">' + esc(w.q) + '</div>' +
-            '<div class="ri-a">正解：' + esc(w.answer) + '</div><div>' + esc(w.explain) + '</div></div>';
+            '<div class="ri-a">正解：' + esc(w.answer) + '</div><div>' + esc(w.explain) + '</div>' +
+            hwSlot(w.q, '你剛才是這樣算的') + '</div>';
         }).join('') + '</div>';
     }
     view.innerHTML = html;
+    if (window.HandwriteView) window.HandwriteView.fill(view);
     document.getElementById('b-again').addEventListener('click', function () { startQuiz(run.id, run.uNo, run.lIdx); });
     document.getElementById('b-units').addEventListener('click', function () { renderUnits(run.id); });
     top();
@@ -383,11 +391,13 @@ window.QUEST_INIT = function () {
         '<div class="review">' + DB.wrong.map(function (w) {
           return '<div class="ri"><div class="ri-q">' + esc(w.q) + '</div>' +
             '<div class="ri-a">正解：' + esc(w.answer) + '</div><div>' + esc(w.explain) + '</div>' +
-            '<div class="ri-where">' + esc(w.where) + '</div></div>';
+            '<div class="ri-where">' + esc(w.where) + '</div>' +
+            hwSlot(w.q, '他當時是這樣算的') + '</div>';
         }).join('') + '</div>' +
         '<div class="next-row" style="justify-content:flex-start"><button class="btn ghost" id="b-clear">清空錯題本</button></div>';
     }
     view.innerHTML = html;
+    if (window.HandwriteView) window.HandwriteView.fill(view);
     var c = document.getElementById('b-clear');
     if (c) c.addEventListener('click', function () {
       if (confirm('確定要清空錯題本嗎？清掉就救不回來了。')) { DB.wrong = []; save(); renderWrong(); }

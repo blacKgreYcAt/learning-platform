@@ -427,10 +427,14 @@ window.PARENT_INIT = function () {
         var why = hot
           ? '答錯 <b class="bad">' + x.r.wrong + '</b> 次'
           : '答對過 <b>' + x.r.right + '</b> 次，後來又答錯掉回來';
+        /* 數學題如果他在計算區寫過，把那幾行一起放出來 ——
+           「又錯了」看不出什麼，「每次都卡在通分」才改得動。 */
+        var ink = window.HandwriteView
+          ? window.HandwriteView.slot(x.q, '他最後一次是這樣算的') : '';
         return '<div class="pt-item ' + (hot ? 'hot' : 'warm') + '">' +
           '<div class="pt-item-q">' + esc(x.q) + '</div>' +
           '<div class="pt-item-m">' + esc(x.info.where) + '　·　' + why +
-          '　·　現在在第 <b>' + x.r.box + '</b> 盒</div></div>';
+          '　·　現在在第 <b>' + x.r.box + '</b> 盒</div>' + ink + '</div>';
       }).join('') + '</div>';
   }
   html += '</section>';
@@ -581,4 +585,5 @@ window.PARENT_INIT = function () {
     '</section>';
 
   root.innerHTML = html;
+  if (window.HandwriteView) window.HandwriteView.fill(root);
 };
