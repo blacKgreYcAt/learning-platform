@@ -72,6 +72,17 @@
             '內容超出五上很多（清領、日治、戒嚴到直選都有），所以它是遊戲，' +
             '不是某一課的教學。書架上的 href 直接寫 #/timeline。',
     },
+    review: {
+      title: '複習路線', icon: 'assets/icon-social-20261104.png',
+      kind: 'native',
+      note: '2026-12-29 新增。考前把散在五個地方的東西排出順序：' +
+            '先因果鏈、再時間軸、再篇章排序、最後題庫。不新增教材。' +
+            '進度不自己記一份，是去讀各元件本來就在寫的 localStorage' +
+            '（chain-20261224／order-20261225／g5-progress-<id>-done／' +
+            'quest-20261105／timeline-20261229）—— 平常玩過的就算完成。' +
+            '那幾個鍵名改掉的話，view-review 要跟著改。' +
+            '兩層路由：#/review、#/review/<id>；只有一條時 #/review 直接開那一條。',
+    },
     order: {
       title: '篇章排序', icon: 'assets/icon-chinese-20261104.png',
       kind: 'native',

@@ -146,6 +146,16 @@ window.SHELF = {
           tag: '遊戲',
         },
         {
+          title: '社會期末複習',
+          desc: '單元 3・4・5 照順序走：先想通因果，再排時間，最後才寫題目',
+          href: '#/review',
+          icon: 'assets/icon-social-20261104.png',
+          // 只給五上。這條路線是按期末範圍排的，換學期就不是這幾個單元了，
+          // 五下要用得另外寫一份資料。
+          grades: { '5-1': '5 關・60 題' },
+          tag: '複習',
+        },
+        {
           title: '社會科探險',
           desc: '大地觀測、水資源、家鄉踏查',
           href: 'social-studies-app/?grade={grade}',

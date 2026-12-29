@@ -1,0 +1,334 @@
+/* 學霸星球 — 複習路線（2026-12-29）
+ *
+ * 前綴 .rv-，全域載入。顏色一律取自 app/tokens-20261223.css，
+ * 這裡不自己開新色。
+ *
+ * 版型重點：
+ *   · 這是考前會一直往下捲的頁面，所以「現在在第幾關」要一眼看得到 ——
+ *     關卡標題做成貼頂（sticky），捲動時留在上面。
+ *   · 做完的項目不是變灰就算了，要有正向回饋（綠邊＋打勾），
+ *     因為大半的項目他平常就玩過了，一進來看到一片綠才會想把剩下的補完。
+ *   · 所有可點的東西至少 44px —— 他主要在手機和 iPad 上用。
+ */
+
+.rv {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 0 0 3rem;
+}
+
+/* ── 抬頭 ── */
+.rv-head { margin-bottom: 1.75rem; }
+
+.rv-title {
+  margin: 0 0 .25rem;
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: .02em;
+  color: var(--text);
+}
+
+.rv-sub {
+  margin: 0 0 .9rem;
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: .06em;
+}
+
+.rv-intro {
+  margin: 0 0 .9rem;
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+
+/* 「為什麼是這個順序」—— 考前最想跳過前面直接寫題目，
+   所以這一句要擋在最上面，不能收在折疊區裡。 */
+.rv-why {
+  margin: 0 0 1.25rem;
+  padding: .85rem 1rem;
+  border-left: 4px solid var(--ink-gold);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--bg-card2);
+  line-height: 1.75;
+  color: var(--text);
+}
+
+.rv-why-tag {
+  display: block;
+  margin-bottom: .3rem;
+  font-size: .78rem;
+  font-weight: 900;
+  letter-spacing: .1em;
+  color: var(--ink-gold);
+}
+
+.rv-bar {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--bg-card2);
+  overflow: hidden;
+  border: 1px solid var(--outline);
+}
+
+.rv-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), var(--ink-lime));
+  transition: width .4s ease;
+}
+
+.rv-bar-text {
+  margin: .45rem 0 0;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+/* ── 一關 ── */
+.rv-stage { margin-bottom: 2rem; }
+
+.rv-stage-name {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin: 0 0 .6rem;
+  padding: .6rem 0;
+  background: var(--bg);
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.rv-stage-text { flex: 1 1 auto; }
+
+.rv-stage-count {
+  flex: none;
+  padding: .2rem .55rem;
+  border-radius: 99px;
+  border: 1px solid var(--outline);
+  background: var(--bg-card2);
+  font-size: .8rem;
+  font-weight: 800;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.rv-stage.is-clear .rv-stage-count {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.rv-stage-why {
+  margin: 0 0 .9rem;
+  line-height: 1.75;
+  font-size: .92rem;
+  color: var(--text-dim);
+}
+
+/* ── 項目 ── */
+.rv-items { display: grid; gap: .6rem; }
+
+.rv-item {
+  display: flex;
+  align-items: flex-start;
+  gap: .8rem;
+  min-height: var(--tap-min, 44px);
+  padding: .8rem .9rem;
+  border: 2px solid var(--outline);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .15s, transform .1s, background .15s;
+}
+
+.rv-item:hover,
+.rv-item:focus-visible {
+  border-color: var(--accent);
+  background: var(--bg-card2);
+}
+
+.rv-item:active { transform: translateY(1px); }
+
+.rv-item.is-done {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 8%, var(--bg-card));
+}
+
+.rv-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-top: .15rem;
+  border: 2px solid var(--outline);
+  border-radius: 50%;
+  font-size: .95rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--bg);
+}
+
+.rv-item.is-done .rv-mark {
+  border-color: var(--good);
+  background: var(--good);
+}
+
+.rv-item-body { flex: 1 1 auto; min-width: 0; }
+
+.rv-item-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-bottom: .3rem;
+}
+
+.rv-kind,
+.rv-unit {
+  padding: .12rem .45rem;
+  border-radius: 4px;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+.rv-kind { background: var(--accent); color: var(--bg); }
+.rv-unit { border: 1px solid var(--outline); color: var(--text-dim); }
+
+.rv-item-name {
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.rv-item-note,
+.rv-item-where {
+  margin-top: .25rem;
+  font-size: .82rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+
+/* 題庫和時光排排看沒辦法直接跳到某一課／某一關，
+   只能帶到站口，所以這一行要看得出是「進去之後的指路」。 */
+.rv-item-where { color: var(--ink-gold); font-weight: 700; }
+
+/* ── 最後一關：你講得出來嗎 ── */
+.rv-tell {
+  margin-top: 2.5rem;
+  padding: 1.1rem;
+  border: 2px dashed var(--ink-gold);
+  border-radius: var(--radius);
+  background: var(--bg-card2);
+}
+
+.rv-tell.is-clear {
+  border-style: solid;
+  border-color: var(--good);
+}
+
+.rv-tell-name {
+  margin: 0 0 .5rem;
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--ink-gold);
+}
+
+.rv-tell.is-clear .rv-tell-name { color: var(--good); }
+
+.rv-tell-intro {
+  margin: 0 0 .5rem;
+  line-height: 1.75;
+  color: var(--text);
+}
+
+.rv-tell-count {
+  margin: 0 0 .8rem;
+  font-size: .85rem;
+  font-weight: 800;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.rv-asks { display: grid; gap: .55rem; }
+
+.rv-ask {
+  display: flex;
+  align-items: flex-start;
+  gap: .8rem;
+  width: 100%;
+  min-height: var(--tap-min, 44px);
+  padding: .75rem .85rem;
+  border: 2px solid var(--outline);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.rv-ask.is-on {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 8%, var(--bg-card));
+}
+
+.rv-box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: .1rem;
+  border: 2px solid var(--outline);
+  border-radius: 6px;
+  font-size: .9rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--bg);
+}
+
+.rv-ask.is-on .rv-box { border-color: var(--good); background: var(--good); }
+
+.rv-ask-body { flex: 1 1 auto; min-width: 0; }
+
+.rv-ask-q { font-weight: 700; line-height: 1.6; color: var(--text); }
+
+.rv-ask-back {
+  margin-top: .2rem;
+  font-size: .78rem;
+  color: var(--text-dim);
+}
+
+.rv-tell-hint {
+  margin: .9rem 0 0;
+  font-size: .85rem;
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+
+.rv-foot {
+  margin: 2rem 0 0;
+  font-size: .82rem;
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+
+/* 手機：標題和說明縮一點，卡片本身不動 —— 點擊區不能縮。 */
+@media (max-width: 30rem) {
+  .rv-title { font-size: 1.35rem; }
+  .rv-stage-name { font-size: 1rem; }
+  .rv-why { padding: .75rem .85rem; }
+  .rv-tell { padding: .9rem; }
+}
+
+/* 會暈的人把進度條的動畫關掉 */
+@media (prefers-reduced-motion: reduce) {
+  .rv-bar-fill { transition: none; }
+}

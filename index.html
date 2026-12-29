@@ -48,6 +48,7 @@
 <link rel="stylesheet" href="chain/chain-20261224.css">
   <link rel="stylesheet" href="order/order-20261225.css">
   <link rel="stylesheet" href="timeline/timeline-20261229.css">
+  <link rel="stylesheet" href="review/review-20261229.css">
 
 <!-- 畫面專用樣式（2026-12-25 階段 4b）。
      每一條選擇器都加了 [data-screen="<畫面>"]，所以無條件載入也不會互相打架，
@@ -134,6 +135,7 @@
 <script src="order/data/order-science-5b-20261225.js"></script>
 <script src="timeline/data/taiwan-20261229.js"></script>
 <script src="timeline/art-20261229.js"></script>
+<script src="review/data/social-5a-final-20261229.js"></script>
 <script src="quest/data/math-5a-hanlin-20261226.js"></script>
 <script src="quest/data/chinese-5a-any-20261106.js"></script>
 <script src="quest/data/science-5b-kang-20261109.js"></script>
@@ -160,6 +162,7 @@
 <script src="app/view-chain-20261224.js"></script>
 <script src="app/view-order-20261225.js"></script>
 <script src="app/view-timeline-20261229.js"></script>
+<script src="app/view-review-20261229.js"></script>
 
 
 
@@ -197,6 +200,10 @@
 
   window.Router.on('/order',     window.Views.order);
   window.Router.on('/timeline',  window.Views.timeline);
+
+  /* 複習路線：只有一條就直接開，所以 #/review 和 #/review/<id> 都接同一支 */
+  window.Router.on('/review',     window.Views.review);
+  window.Router.on('/review/:id', window.Views.review);
   window.Router.on('/order/:id', window.Views.order);
 
   /* 其他那些還是 embed 的，一格一條路由。
