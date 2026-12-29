@@ -1,0 +1,137 @@
+/* 引導式教學　第二批模擬元件的樣式（2026-12-29）
+ *
+ * 搭 engine/g5-widgets-sim2-20261229.js。
+ * 共用的部分（.sim-wrap / .sim-canvas / .sim-readout / .sim-range /
+ * .sim-tasks / .sim-end / .sim-why / .sim-choice / .sim-btn）已經在
+ * lesson-sim-20261229.css 裡面了，這一份只補這四個元件自己要的東西。
+ * 顏色一律沿用 app/tokens-20261223.css 既有的變數，沒有新開配色。
+ *
+ * 手機優先。畫布一律 aspect-ratio 跟著寬度走，不寫死像素；
+ * 所有按得到的東西至少 44px。375px 是驗收的寬度。
+ */
+
+/* ── 畫布的比例 ────────────────────────────────
+   量尺很扁，波形要看得出形狀，兩顆星要並排。 */
+.probe-cv   { aspect-ratio: 5 / 2; }
+.timbre-cv  { aspect-ratio: 16 / 9; cursor: default; }
+.bright-cv  { aspect-ratio: 16 / 9; cursor: default; }
+
+/* ── 量尺 ──────────────────────────────────────
+   地標做成按鈕而不是畫在畫布上：375px 上那些字一定會疊在一起，
+   而且按得到的地標才叫互動 —— 手指在小螢幕上拖不準某一個數字。 */
+.probe-zone {
+  color: var(--dim, #8FA8B2);
+  font-size: .86rem;
+}
+
+.probe-marks { gap: .35rem; }
+
+.probe-mark {
+  font-size: .78rem;
+  padding: .35rem .6rem;
+}
+
+/* ── 兩組裝置 ──────────────────────────────────
+   一行一項：上面是項目的名字（整列），下面左右各一組的選項。
+   表格式的三欄在 375px 上會擠到按不到，所以改成這種堆疊法。 */
+.fair-q {
+  margin: 0;
+  font-size: .92rem;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--text, #E9F6FA);
+}
+
+.fair-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .3rem .5rem;
+  align-items: start;
+}
+
+.fair-head {
+  margin: 0;
+  font-size: .8rem;
+  font-weight: 700;
+  text-align: center;
+  padding-bottom: .1rem;
+  border-bottom: 2px solid rgba(255, 255, 255, .14);
+}
+
+.fair-head-a { color: var(--cyan, #16D0F0); }
+.fair-head-b { color: var(--ink-gold, #FFB03A); }
+
+/* 項目名稱佔滿整列，所以左右兩欄一定對齊同一個項目。 */
+.fair-factor {
+  grid-column: 1 / -1;
+  margin: .35rem 0 0;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--dim, #8FA8B2);
+}
+
+.fair-opts {
+  display: flex;
+  gap: .25rem;
+}
+
+.fair-opt {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: .8rem;
+  padding: .35rem .2rem;
+}
+
+.fair-roles {
+  color: var(--accent, #A9D636);
+  font-size: .8rem;
+}
+
+/* 結果表。和課本的紀錄表同一個樣子：幾次 + 平均。 */
+.fair-result { display: grid; gap: .3rem; }
+
+.fair-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .82rem;
+  table-layout: fixed;
+}
+
+.fair-table th,
+.fair-table td {
+  padding: .3rem .2rem;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+
+.fair-table thead th {
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--dim, #8FA8B2);
+}
+
+.fair-table tbody th {
+  text-align: left;
+  font-weight: 700;
+  color: var(--dim, #8FA8B2);
+}
+
+.fair-table tbody td { color: var(--text, #E9F6FA); }
+
+.fair-table tr.is-avg th { color: var(--text, #E9F6FA); }
+
+.fair-table tr.is-avg td {
+  color: var(--cyan, #16D0F0);
+  font-weight: 700;
+}
+
+/* ── 波形辨認 ──────────────────────────────────
+   猜的時候按鈕要夠大 —— 這一關是用耳朵做的，眼睛在看波形，
+   手指不該還要瞄準。 */
+.timbre-picks { gap: .35rem; }
+
+.timbre-cap {
+  margin-top: .2rem;
+  color: var(--text, #E9F6FA);
+  font-weight: 700;
+}
