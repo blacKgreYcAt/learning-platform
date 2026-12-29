@@ -1,0 +1,383 @@
+/* 引導式教學　五個模擬元件的樣式（2026-12-29）
+ *
+ * 搭 engine/g5-widgets-sim-20261229.js。
+ * 顏色一律沿用 app/tokens-20261223.css 既有的變數，沒有新開配色。
+ *
+ * 手機優先。兒子是在手機和平板上玩的：
+ *   ・畫布一律 width:100%，高度用 aspect-ratio 跟著寬度走，
+ *     不寫死像素 —— 寫死的話 375px 的螢幕會橫向溢出。
+ *   ・畫布 touch-action:none。沒有這一行，手指一拖就變成捲頁面，
+ *     模擬在手機上等於是壞的。
+ *   ・所有按得到的東西至少 44px。滑桿的拉鈕放大到 28px，
+ *     外面再補 padding 把可按範圍撐到 44px。
+ */
+
+.sim-wrap {
+  display: grid;
+  gap: .7rem;
+}
+
+/* ── 畫布 ──────────────────────────────────────
+   高度跟著寬度，所以不會有任何一塊畫布超出容器。 */
+.sim-canvas {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, .14);
+  background: rgba(10, 18, 22, .55);
+  touch-action: none;           /* 不加這行，手機上一拖就捲頁面 */
+  cursor: grab;
+}
+
+.sim-canvas:active { cursor: grabbing; }
+
+.moon-orbit  { aspect-ratio: 4 / 3; }
+.moon-phase  { aspect-ratio: 1 / 1; width: 104px; border: none; background: none; cursor: default; }
+.moon-day    { aspect-ratio: 7 / 2; cursor: default; }
+.star-sky    { aspect-ratio: 4 / 3; }
+.sun-side    { aspect-ratio: 16 / 9; }
+.sun-top     { aspect-ratio: 3 / 2; cursor: default; }
+.wave-cv     { aspect-ratio: 16 / 9; cursor: default; }
+.ray-cv      { aspect-ratio: 4 / 3; }
+
+/* ── 讀數 ──────────────────────────────────────
+   拖的時候數字要跟著動，所以放在畫布正下方、一眼看得到的地方。 */
+.sim-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .9rem;
+  font-size: .86rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text, #E9F6FA);
+}
+
+.sim-readout .sim-big {
+  color: var(--accent, #A9D636);
+  font-size: .95rem;
+}
+
+.sim-readout .is-under { color: var(--dim, #8FA8B2); }
+
+.sim-cap {
+  margin: 0;
+  font-size: .78rem;
+  color: var(--dim, #8FA8B2);
+}
+
+.sim-note {
+  margin: 0;
+  font-size: .88rem;
+  line-height: 1.7;
+  color: var(--text, #E9F6FA);
+  min-height: 1.7em;            /* 訊息換長換短的時候版面不要上下跳 */
+}
+
+/* ── 滑桿 ──────────────────────────────────────
+   每個模擬都配一條，和畫布上的拖拉連動：
+   手指拖不準，而且滑桿用鍵盤就能動。 */
+.sim-row {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+
+.sim-row-label {
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--dim, #8FA8B2);
+  flex: 0 0 auto;
+}
+
+.sim-range {
+  flex: 1 1 140px;
+  min-width: 120px;
+  height: 44px;                 /* 可按範圍 44px，不是只有那條軌道 */
+  margin: 0;
+  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: none;
+}
+
+.sim-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .16);
+}
+
+.sim-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -10px;
+  border-radius: 50%;
+  border: 3px solid var(--bg2, #122028);
+  background: var(--cyan, #16D0F0);
+}
+
+.sim-range::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .16);
+}
+
+.sim-range::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--bg2, #122028);
+  background: var(--cyan, #16D0F0);
+}
+
+.sim-range-out {
+  flex: 0 0 auto;
+  min-width: 3.4em;
+  font-size: .86rem;
+  font-weight: 700;
+  color: var(--cyan, #16D0F0);
+  text-align: right;
+}
+
+/* ── 分段選擇（季節、情境）────────────────────── */
+.sim-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.sim-choice {
+  font: inherit;
+  font-weight: 700;
+  font-size: .85rem;
+  min-height: 44px;
+  padding: .4rem .8rem;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .06);
+  color: inherit;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+
+.sim-choice:hover { border-color: rgba(255, 255, 255, .45); }
+
+.sim-choice.is-on {
+  border-color: var(--cyan, #16D0F0);
+  background: rgba(22, 208, 240, .18);
+  color: var(--cyan, #16D0F0);
+}
+
+.sim-btn-row { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+.sim-btn {
+  font: inherit;
+  font-weight: 700;
+  min-height: 44px;
+  padding: .45rem 1rem;
+  border-radius: 10px;
+  border: 2px solid var(--accent, #A9D636);
+  background: rgba(169, 214, 54, .14);
+  color: var(--accent, #A9D636);
+  cursor: pointer;
+}
+
+.sim-btn:hover { background: rgba(169, 214, 54, .24); }
+
+/* ── 任務清單 ──────────────────────────────────
+   「做完了」不能只是跑完動畫 —— 要他真的做到，那一刻才打勾。 */
+.sim-tasks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .35rem;
+}
+
+.sim-task {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  font-size: .86rem;
+  line-height: 1.6;
+  color: var(--dim, #8FA8B2);
+  transition: color .2s;
+}
+
+.sim-tick {
+  flex: 0 0 auto;
+  width: 1.2em;
+  font-weight: 700;
+  color: rgba(255, 255, 255, .3);
+}
+
+.sim-task.is-done { color: var(--text, #E9F6FA); }
+.sim-task.is-done .sim-tick { color: var(--accent, #A9D636); }
+
+/* ── 所以呢 ────────────────────────────────────
+   任務做完才出現：先反問一個問題，他自己選對才翻出結論。 */
+.sim-end { display: grid; gap: .6rem; }
+
+.sim-done {
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--accent, #A9D636);
+}
+
+.sim-ask {
+  display: grid;
+  gap: .5rem;
+  padding: .7rem .8rem;
+  border-radius: 10px;
+  border: 2px solid rgba(22, 208, 240, .3);
+  background: rgba(22, 208, 240, .07);
+}
+
+.sim-ask-q {
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.sim-ask-opts { display: grid; gap: .4rem; }
+
+.sim-ask-opt {
+  font: inherit;
+  font-size: .86rem;
+  line-height: 1.5;
+  min-height: 44px;
+  padding: .5rem .7rem;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .05);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sim-ask-opt:hover:not(:disabled) { border-color: rgba(255, 255, 255, .45); }
+
+.sim-ask-opt.is-right {
+  border-color: rgba(169, 214, 54, .85);
+  background: rgba(169, 214, 54, .16);
+}
+
+.sim-ask-opt.is-wrong {
+  border-color: rgba(255, 90, 90, .7);
+  background: rgba(255, 90, 90, .12);
+}
+
+.sim-ask-say {
+  margin: 0;
+  font-size: .85rem;
+  line-height: 1.7;
+  color: var(--dim, #8FA8B2);
+}
+
+.sim-ask-say.is-right { color: var(--text, #E9F6FA); }
+
+.sim-why {
+  display: grid;
+  gap: .3rem;
+  padding: .75rem .85rem;
+  border-radius: 10px;
+  border-left: 4px solid var(--accent, #A9D636);
+  background: rgba(169, 214, 54, .09);
+}
+
+.sim-why strong {
+  font-size: .82rem;
+  letter-spacing: .06em;
+  color: var(--accent, #A9D636);
+}
+
+.sim-why p {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.75;
+}
+
+/* ── 月相軌道 ──────────────────────────────────
+   形狀和時間要在同一個畫面上，不然那個「同一件事」就斷掉了。 */
+.moon-seen {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  flex-wrap: wrap;
+}
+
+.moon-seen-box {
+  display: grid;
+  justify-items: center;
+  gap: .2rem;
+  flex: 0 0 auto;
+}
+
+.moon-seen-cap {
+  font-size: .74rem;
+  color: var(--dim, #8FA8B2);
+}
+
+.moon-seen-side { flex: 1 1 150px; }
+
+.moon-seen-side .sim-readout { flex-direction: column; gap: .15rem; }
+
+/* 表格：拖到一個位置才填一列。
+   小螢幕上欄位很窄，所以字級壓小、不讓它橫向溢出。 */
+.moon-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .76rem;
+  table-layout: fixed;
+}
+
+.moon-table th,
+.moon-table td {
+  padding: .3rem .2rem;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+  word-break: break-all;
+}
+
+.moon-table thead th {
+  font-size: .72rem;
+  color: var(--dim, #8FA8B2);
+  font-weight: 700;
+}
+
+.moon-table tbody th {
+  text-align: left;
+  font-weight: 700;
+  color: var(--dim, #8FA8B2);
+}
+
+.moon-row.is-filled tbody th,
+.moon-row.is-filled th { color: var(--text, #E9F6FA); }
+
+.moon-row.is-filled td { color: var(--cyan, #16D0F0); font-weight: 700; }
+
+.moon-cell-shape {
+  display: table-cell;
+}
+
+.moon-cell-shape span {
+  display: block;
+  font-size: .72rem;
+  line-height: 1.3;
+}
+
+.moon-mini {
+  width: 34px;
+  height: 34px;
+  display: none;
+}
+
+.moon-row.is-filled .moon-mini { display: inline-block; }
+
+/* ── 光線追跡 ────────────────────────────────── */
+.ray-tasks { display: grid; gap: .6rem; }
