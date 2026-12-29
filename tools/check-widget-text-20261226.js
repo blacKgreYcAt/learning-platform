@@ -34,6 +34,21 @@ const SUBJECT_WORDS = [
   '燃燒', '生鏽', '光合作用', '食物鏈',
 ];
 
+/* ── 已知例外 ──────────────────────────────────────────────
+   2026-12-29：這支之前只掃得到 22 個元件裡的 5 個（詳見下面的註解）。
+   補齊之後抓到下面這一筆，是真的，但不是現在會看到的錯：
+   Timeline 的預設提示寫死「臺灣」，而九個用法裡不傳 hint 的全部是社會科，
+   自然科那一個自己傳了。所以畫面上讀起來是對的。
+
+   不現在改的理由：一月初期末考，不動共用引擎。寒假要做的是把 hint 跟
+   doneText／wrongText 一樣改成由資料傳入，然後把社會那幾課的提示寫進資料檔。
+
+   每次都會印出來，不要讓它無聲無息地變成常態。 */
+const KNOWN = [
+  { widget: 'Timeline', file: 'engine/g5-widgets-20261109.js', word: '臺灣',
+    why: '只有社會科會落到這個預設，讀起來是對的。寒假改成由資料傳入。' },
+];
+
 /* 哪些科目檔算「非數學」 */
 const DATA = path.join(ROOT, 'lesson', 'data');
 const other = fs.readdirSync(DATA)
@@ -46,25 +61,40 @@ for (const f of other) {
   for (const m of src.matchAll(/new ([A-Z][A-Za-z]+)\s*\(/g)) used.add(m[1]);
 }
 
-/* 元件的原始碼 */
-const ENGINES = [
-  'engine/g5-lesson-engine-20260807.js',
-  'engine/g5-widgets-20261109.js',
-  'engine/g5-widgets-5b-20261109.js',
-];
+/* 元件的原始碼。
+   2026-12-29：原本是寫死的三支，後來多出來的四支（history / sim / sim2 /
+   timeorder，共 19 個元件）完全沒被掃到。清單寫死就一定會過期，改成自己找。 */
+const ENGINES = fs.readdirSync(path.join(ROOT, 'engine'))
+  .filter((f) => /^g5-.*\.js$/.test(f))
+  .sort()
+  .map((f) => 'engine/' + f);
 
 const problems = [];
+const allowed = [];   /* 命中 KNOWN 的，照樣印出來，只是不算失敗 */
 for (const rel of ENGINES) {
   const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
   const lines = src.split('\n');
-  /* 找出每個 class 的範圍，只檢查被非數學科目用到的那些 */
+
+  /* 2026-12-29：原本只認 `^class Name`。lesson engine 裡的元件確實是 class
+     （SortBuckets 就是，所以當初那個「因數和倍數」的錯是掃得到的），
+     但是 g5-widgets-*.js 那六支全部是縮排的 `function Name(`。
+     22 個元件裡，舊版真正掃得到 5 個，另外 17 個完全沒進過檢查 ——
+     包含 12-28 之後新做的全部。兩種寫法都要認，縮排也要允許。 */
+  const DECL = /^\s*(?:class|function)\s+([A-Z][A-Za-z0-9]*)\b/;
+
+  /* 先把所有元件的起點找出來，一個元件的範圍就到下一個元件開始為止。
+     「下一個」不限於 used 裡面的 —— 不然某一科專用的元件會被前一個吃進去。 */
+  const decls = [];
+  lines.forEach((l, i) => {
+    const m = l.match(DECL);
+    if (m) decls.push({ name: m[1], line: i });
+  });
+
   for (const name of used) {
-    const start = lines.findIndex((l) => new RegExp('^class ' + name + '\\b').test(l));
-    if (start < 0) continue;
-    let end = lines.length;
-    for (let i = start + 1; i < lines.length; i++) {
-      if (/^class [A-Z]/.test(lines[i])) { end = i; break; }
-    }
+    const at = decls.findIndex((d) => d.name === name);
+    if (at < 0) continue;
+    const start = decls[at].line;
+    const end = at + 1 < decls.length ? decls[at + 1].line : lines.length;
     /* 註解不算 —— 註解正是用來解釋這件事的。
        要真的追蹤區塊註解的開關，不能只看行首有沒有星號：
        換行接續的那幾行行首是中文，第一版就被自己的註解絆倒。 */
@@ -78,10 +108,13 @@ for (const rel of ENGINES) {
       if (opens && closes) continue;
       if (/^\s*\/\//.test(line)) continue;
       for (const w of SUBJECT_WORDS) {
-        if (line.includes(w)) {
-          problems.push('【' + name + '】' + rel + ':' + (i + 1) +
-            '  出現「' + w + '」\n      ' + line.trim().slice(0, 90));
-        }
+        if (!line.includes(w)) continue;
+        const known = KNOWN.find((k) =>
+          k.widget === name && k.file === rel && k.word === w);
+        if (known) { allowed.push('【' + name + '】' + rel + ':' + (i + 1) +
+          '  「' + w + '」—— ' + known.why); continue; }
+        problems.push('【' + name + '】' + rel + ':' + (i + 1) +
+          '  出現「' + w + '」\n      ' + line.trim().slice(0, 90));
       }
     }
   }
@@ -90,8 +123,15 @@ for (const rel of ENGINES) {
 console.log('非數學科目用到 ' + used.size + ' 個元件：' +
   [...used].sort().join('、') + '\n');
 
+if (allowed.length) {
+  console.log('已知例外（不算失敗，但不要讓它變成常態）：');
+  allowed.forEach((a) => console.log('  · ' + a));
+  console.log('');
+}
+
 if (!problems.length) {
-  console.log('✓ 這些元件裡沒有寫死任何一科的用語');
+  console.log('✓ 這些元件裡沒有寫死任何一科的用語' +
+    (allowed.length ? '（上面那 ' + allowed.length + ' 筆已知例外除外）' : ''));
   console.log('  （科目專用的元件不在檢查範圍 —— 只有別科也在用的才算）');
   process.exit(0);
 }
