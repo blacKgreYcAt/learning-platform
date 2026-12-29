@@ -1,0 +1,405 @@
+/* 臺灣時光排排看 — 樣式（2026-12-29）
+ *
+ * 前綴 .tl-，全域載入，不走 Shell.useStyles()。
+ * 只用 app/tokens-20261223.css 的變數，這裡不定義任何新變數。
+ *
+ * 跟草稿的差別：草稿是白底海藍的淺色配色，這個站是深色 Splatoon。
+ * 所以外框、卡片、面板全部改成站上的深色調，但是 21 張事件插圖和
+ * 那張島的顏色一個都沒動 —— 它們各自是一張完整的小貼紙，
+ * 在深色底上反而更跳，而且改了就跟草稿對不起來了。
+ *
+ * 手機優先：地圖在窄螢幕縮到上方，卡片一律整列寬。
+ */
+
+.tl-wrap {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 0 0 3rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.tl-h1 { margin: .2rem 0 .4rem; font-size: 1.6rem; color: var(--text); }
+.tl-empty { color: var(--text-dim); }
+
+/* ── 關卡列 ───────────────────────────────── */
+.tl-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.tl-level {
+  font: inherit;
+  font-weight: 700;
+  min-height: var(--tap-min, 44px);
+  padding: .4rem 1rem;
+  border-radius: 999px;
+  border: 2px solid var(--outline, rgba(255, 255, 255, .18));
+  background: var(--bg-card2, rgba(255, 255, 255, .05));
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+
+.tl-level:hover { border-color: var(--accent); }
+
+.tl-level[aria-current] {
+  background: var(--ink-gold, #ffc93c);
+  border-color: var(--ink-gold, #ffc93c);
+  color: var(--ink-black, #0a1216);
+}
+
+/* 蓋章。歪一點點才像真的蓋上去的。 */
+.tl-stamp {
+  font-style: normal;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: 6px;
+  border-radius: 4px;
+  background: var(--ink-red, #e8472f);
+  color: #fff;
+  font-size: 13px;
+  transform: rotate(-8deg);
+}
+
+/* ── 地圖 ─────────────────────────────────── */
+.tl-sea {
+  text-align: center;
+  padding: .8rem;
+  border-radius: 16px;
+  background: var(--bg-card, rgba(255, 255, 255, .04));
+  border: 2px solid var(--outline, rgba(255, 255, 255, .14));
+}
+
+.tl-map { display: block; }
+
+.tl-island {
+  width: 100%;
+  max-width: 260px;
+  max-height: 46vh;
+  margin: 0 auto;
+  display: block;
+  overflow: visible;
+}
+
+/* 地名要在島上也讀得到，所以描邊再填色 */
+.tl-island text {
+  font-size: 15px;
+  font-weight: 700;
+  fill: #fff;
+  stroke: #074355;
+  stroke-width: 4px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+
+.tl-pin { transition: transform .5s cubic-bezier(.3, 1.3, .5, 1); }
+
+.tl-ring {
+  transform-origin: center;
+  animation: tl-ring 1.6s ease-out infinite;
+}
+
+@keyframes tl-ring {
+  0%   { r: 13; opacity: .9; }
+  100% { r: 26; opacity: 0; }
+}
+
+.tl-tip { margin: .5rem 0 0; font-size: .82rem; color: var(--text-dim); }
+
+/* ── 排序區 ───────────────────────────────── */
+.tl-play {
+  padding: 1.1rem;
+  border-radius: 16px;
+  background: var(--bg-card, rgba(255, 255, 255, .04));
+  border: 2px solid var(--outline, rgba(255, 255, 255, .14));
+}
+
+.tl-ask-big {
+  margin: 0 0 .3rem;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: var(--ink-gold, #ffc93c);
+}
+
+.tl-how { margin: 0 0 1rem; font-size: .88rem; color: var(--text-dim); line-height: 1.7; }
+
+/* 早 → 晚 的那條軸 */
+.tl-rail { position: relative; padding-left: 44px; }
+
+.tl-rail::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 8px;
+  bottom: 8px;
+  width: 6px;
+  border-radius: 3px;
+  background: linear-gradient(var(--ink-gold, #ffc93c), var(--accent, #16D0F0));
+}
+
+.tl-end {
+  position: relative;
+  margin-left: -44px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent, #16D0F0);
+  color: var(--ink-black, #0a1216);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.tl-end-a { background: var(--ink-gold, #ffc93c); }
+
+.tl-list {
+  list-style: none;
+  margin: .5rem 0;
+  padding: 0;
+  display: grid;
+  gap: .5rem;
+}
+
+.tl-card {
+  position: relative;
+  display: flex;
+  border-radius: 14px;
+  background: var(--bg-card2, rgba(255, 255, 255, .06));
+  border: 2px solid var(--outline, rgba(255, 255, 255, .16));
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.tl-card.is-active {
+  border-color: var(--ink-gold, #ffc93c);
+  background: rgba(255, 201, 60, .1);
+}
+
+/* 兜不攏的那兩張。只標這兩張，不標整排對錯 ——
+   標了的話，暴力重排就會變成最快的解法。 */
+.tl-card.is-doubt {
+  border-color: var(--ink-red, #e8472f);
+  border-style: dashed;
+}
+
+.tl-card.is-drag {
+  z-index: 5;
+  box-shadow: 0 14px 28px rgba(3, 8, 12, .6);
+  border-color: var(--accent, #16D0F0);
+}
+
+.tl-card.is-done {
+  border-color: rgba(169, 214, 54, .5);
+  background: rgba(169, 214, 54, .07);
+}
+
+.tl-grab {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px;
+  cursor: grab;
+  border-radius: 12px;
+  min-width: 0;
+  /* 沒有這一行，手機上一拖就變成捲動，卡片根本拖不動 */
+  touch-action: none;
+}
+
+.tl-card.is-drag .tl-grab { cursor: grabbing; }
+.tl-card.is-done .tl-grab { cursor: pointer; }
+
+.tl-pic { width: 64px; height: 64px; flex: none; border-radius: 10px; }
+
+.tl-txt { display: grid; line-height: 1.45; min-width: 0; }
+.tl-txt strong { font-size: 1rem; font-weight: 700; color: var(--text); }
+.tl-txt span { font-size: .82rem; color: var(--text-dim); }
+
+/* 年代。排對了才出現 —— 年代是獎品不是線索。 */
+.tl-year {
+  font-size: 1.1rem;
+  line-height: 1.2;
+  font-weight: 800;
+  color: var(--ink-gold, #ffc93c);
+}
+
+/* 兩顆箭頭上下疊，所以整欄至少要 88px，每一顆才有 44px ——
+   那是手指點得到的下限。卡片本身只有 80px 高，不撐開的話會差 4px。 */
+.tl-arrows { display: grid; width: 44px; min-height: 88px; flex: none; }
+
+.tl-arrow {
+  font: inherit;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  color: var(--accent, #16D0F0);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: .8rem;
+}
+
+.tl-arrow:disabled { opacity: .2; cursor: default; }
+.tl-arrow:hover:not(:disabled) { background: rgba(255, 255, 255, .07); }
+
+/* ── 按鈕 ─────────────────────────────────── */
+.tl-acts { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.6rem; }
+
+.tl-go, .tl-soft {
+  font: inherit;
+  min-height: 48px;
+  padding: .4rem 1.3rem;
+  border-radius: 24px;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tl-go {
+  background: var(--ink-red, #e8472f);
+  color: #fff;
+  border: 0;
+  box-shadow: 0 4px 0 rgba(120, 30, 18, .9);
+}
+
+.tl-go:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(120, 30, 18, .9); }
+
+.tl-soft {
+  background: none;
+  border: 2px solid var(--outline, rgba(255, 255, 255, .2));
+  color: var(--text-dim);
+  font-size: .92rem;
+}
+
+.tl-soft:hover { border-color: var(--accent); color: var(--text); }
+
+/* ── 排錯時的問題 ─────────────────────────── */
+.tl-panel { scroll-margin: 16px; }
+
+.tl-ask {
+  margin-top: 1.2rem;
+  padding: 1.1rem;
+  border-radius: 16px;
+  background: rgba(255, 201, 60, .1);
+  border: 2px solid rgba(255, 201, 60, .45);
+  border-left-width: 6px;
+}
+
+.tl-pair { margin: 0 0 .5rem; font-size: .85rem; color: var(--text-dim); }
+.tl-pair b { color: var(--text); }
+
+.tl-q { margin: 0; font-size: 1.05rem; line-height: 1.7; color: var(--text); }
+
+.tl-opts { display: grid; gap: .5rem; margin-top: .9rem; }
+
+.tl-opt {
+  font: inherit;
+  min-height: 46px;
+  padding: .5rem 1rem;
+  text-align: left;
+  border-radius: 12px;
+  border: 2px solid var(--outline, rgba(255, 255, 255, .18));
+  background: var(--bg-card2, rgba(255, 255, 255, .05));
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+
+.tl-opt:hover { border-color: rgba(255, 255, 255, .45); }
+
+.tl-opt[aria-pressed="true"] {
+  background: var(--accent, #16D0F0);
+  border-color: var(--accent, #16D0F0);
+  color: var(--ink-black, #0a1216);
+}
+
+.tl-reply { margin: .9rem 0 0; font-size: .95rem; line-height: 1.75; color: var(--text); }
+.tl-reply.is-right { color: rgba(169, 214, 54, .95); }
+.tl-reply strong { display: block; margin-top: .4rem; color: var(--text); }
+
+.tl-clue {
+  margin: .8rem 0 0;
+  font-size: .9rem;
+  line-height: 1.75;
+  color: var(--text-dim);
+}
+
+.tl-clue b {
+  display: block;
+  color: var(--ink-gold, #ffc93c);
+  font-size: .8rem;
+  letter-spacing: .05em;
+}
+
+/* ── 換你當老師 ───────────────────────────── */
+.tl-tell {
+  margin-top: 1.8rem;
+  padding: 1.1rem;
+  border-radius: 16px;
+  background: rgba(22, 208, 240, .08);
+  border: 2px solid rgba(22, 208, 240, .4);
+}
+
+.tl-tell-h { margin: 0 0 .3rem; font-size: 1.1rem; color: var(--accent, #16D0F0); }
+.tl-tell-p { margin: 0 0 1rem; font-size: .9rem; line-height: 1.7; color: var(--text-dim); }
+
+.tl-joints { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+
+.tl-joint {
+  padding: .8rem .9rem;
+  border-radius: 12px;
+  background: var(--bg-card2, rgba(255, 255, 255, .05));
+  border: 2px solid var(--outline, rgba(255, 255, 255, .14));
+}
+
+.tl-joint-q { margin: 0 0 .5rem; font-weight: 700; line-height: 1.65; color: var(--text); }
+
+.tl-why { margin: 0; font-size: .92rem; line-height: 1.75; color: var(--text-dim); }
+
+.tl-why b {
+  display: block;
+  color: var(--ink-gold, #ffc93c);
+  font-size: .8rem;
+  letter-spacing: .05em;
+}
+
+.tl-tell-btn {
+  font: inherit;
+  min-height: 46px;
+  padding: .45rem 1rem;
+  border-radius: 12px;
+  border: 2px solid var(--outline, rgba(255, 255, 255, .2));
+  background: none;
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tl-tell-btn:hover { border-color: var(--accent); }
+
+/* 拖的時候長按會跳出「拷貝／查詢」選單，那個一出來拖拉就斷了 */
+.tl-wrap.is-dragging { user-select: none; -webkit-user-select: none; }
+
+/* ── 寬螢幕：地圖和排序區並排 ─────────────── */
+@media (min-width: 56rem) {
+  .tl-wrap {
+    grid-template-columns: 17rem 1fr;
+    align-items: start;
+  }
+  .tl-levels { grid-column: 1 / -1; }
+  .tl-sea { position: sticky; top: 1rem; }
+  .tl-island { max-height: calc(100vh - 11rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-pin { transition: none; }
+  .tl-ring { animation: none; }
+  .tl-card, .tl-opt, .tl-level { transition: none; }
+}

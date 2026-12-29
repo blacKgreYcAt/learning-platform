@@ -63,6 +63,15 @@
             '一步一步接因果，整條走完再要求用一句話收攏。' +
             '書架上的 href 直接寫 #/chain，不經過 REGISTRY_LOOKUP（它只翻 embed 的 url）。',
     },
+    timeline: {
+      title: '臺灣時光排排看', icon: 'assets/icon-social-20261104.png',
+      kind: 'native',
+      note: '2026-12-29 新增。來源是 Benjamin 自己的草稿（React + dnd-kit），' +
+            '搬成原生而不是包成 iframe —— 這站正在拆掉十個 iframe 舊 app，' +
+            '再加第十一個是走回頭路。單層路由 #/timeline，關卡在畫面裡切。' +
+            '內容超出五上很多（清領、日治、戒嚴到直選都有），所以它是遊戲，' +
+            '不是某一課的教學。書架上的 href 直接寫 #/timeline。',
+    },
     order: {
       title: '篇章排序', icon: 'assets/icon-chinese-20261104.png',
       kind: 'native',
