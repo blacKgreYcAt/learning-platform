@@ -1352,11 +1352,21 @@
                  （課本的題目問「手電筒靠近，影子會變大還是變小」——
                    這裡他自己拖一次就知道，而且知道為什麼。）
        mirror    轉鏡子，讓彈回來的光打中目標；再轉到光原路彈回去。
-       water     改變射進去的斜度，看它彎多少；垂直射進去完全不彎。
+       water     光從水裡射出來，在水面轉個彎才進到我們的眼睛。
+                 改變斜度看它彎多少；垂直射出來完全不彎。
 
      物理：反射用 r = d − 2(d·n)n；折射用 sinθ₁ / sinθ₂ = n₂ / n₁。
-     折射那邊同時畫一條「如果不彎會走到哪裡」的虛線 —— 沒有那條線，
-     彎了多少是看不出來的。
+
+     方向是照課文走的：課文寫「光 → 從水進到空氣 → 轉個彎繼續走」，
+     筷子和游泳池這兩個例子也都是水裡的光射出來進到眼睛。
+     反過來畫（空氣射進水裡）看起來一樣漂亮，但結論就接不上筷子了。
+
+     水往空氣是「離開法線」，所以空氣那一側的角度比較大，
+     最多只能到 48.75 度（再斜就全反射了，那超出課文）。滑桿因此停在 46 度。
+
+     折射那邊同時畫兩條虛線：一條是「如果不彎會走到哪裡」，
+     一條是把眼睛看到的光往回延長 —— 第二條停的地方就是
+     「眼睛以為筷子在哪裡」。沒有那兩條線，彎了多少是看不出來的。
   */
   function LightRay(opts) {
     opts = opts || {};
@@ -1371,7 +1381,7 @@
     this.mode = 0;
     this.lampX = 0.267;       /* 直線傳播：光源位置。這個值讓影子剛好等於標記 */
     this.tilt = -20;          /* 鏡子的傾角，度 */
-    this.inAngle = 45;        /* 射進去的斜度，度 */
+    this.inAngle = 25;        /* 光在水裡的斜度，度。兩個任務都不會一開始就成立 */
     var self = this;
     this.boards = this.modes.map(function (m) {
       var t = new Tasks(m.tasks || []);
@@ -1451,7 +1461,7 @@
       s.input.min = '0'; s.input.max = '100';
       s.input.value = String(Math.round(this.tilt + 60));
     } else {
-      s.input.min = '0'; s.input.max = '80';
+      s.input.min = '0'; s.input.max = '46';
       s.input.value = String(Math.round(this.inAngle));
     }
     buzz();
@@ -1463,7 +1473,7 @@
     var m = this.modes[this.mode] || {};
     if (m.id === 'ray-line') this.lampX = clamp(v / 100, 0.05, 0.34);
     else if (m.id === 'ray-mirror') this.tilt = clamp(v - 60, -60, 40);
-    else this.inAngle = clamp(v, 0, 80);
+    else this.inAngle = clamp(v, 0, 46);
     this._update();
   };
 
@@ -1479,10 +1489,10 @@
       this.tilt = clamp(a, -60, 40);
       this.slide.input.value = String(Math.round(this.tilt + 60));
     } else {
-      /* 光源一律畫在法線左邊，所以只看「往左偏多少」。
-         拖到右邊就是 0 度（垂直射入），不要讓光源整個跳到另一邊。 */
-      var dx = g.px - p.x, dy = g.py - p.y;
-      this.inAngle = clamp(Math.atan2(dx, Math.max(dy, 1)) / DEG, 0, 80);
+      /* 水裡的光源一律畫在垂直線左邊、水面下，所以只看「往左下偏多少」。
+         拖到右邊就是 0 度（垂直射出來），不要讓光源整個跳到另一邊。 */
+      var dx = g.px - p.x, dy = p.y - g.py;
+      this.inAngle = clamp(Math.atan2(dx, Math.max(dy, 1)) / DEG, 0, 46);
       this.slide.input.value = String(Math.round(this.inAngle));
     }
     this._update();
@@ -1504,9 +1514,11 @@
       out.push((L.outAngle || '反射角') + '　' + Math.round(st.inA) + '°');
       out.push(st.hit ? (L.hitWord || '打中了') : (L.missWord || '還沒打中'));
     } else {
-      out.push((L.inAngle || '入射角') + '　' + Math.round(st.inA) + '°');
+      /* 水往空氣是離開垂直線，所以空氣那一側的角度比較大，差要反過來減。 */
+      out.push((L.waterIn || L.inAngle || '在水裡的角度') + '　' +
+        Math.round(st.inA) + '°');
       out.push((L.refrAngle || '轉彎後的角度') + '　' + Math.round(st.outA) + '°');
-      out.push((L.bendWord || '轉了') + ' ' + Math.round(st.inA - st.outA) + '°');
+      out.push((L.bendWord || '轉了') + ' ' + Math.round(st.outA - st.inA) + '°');
     }
     this.readout.replaceChildren.apply(this.readout, out.map(function (t, k) {
       return El('span', k ? {} : { class: 'sim-big' }, t);
@@ -1563,9 +1575,11 @@
       return { kind: 'ray-mirror', mx: mx, my: my, sx: sx, sy: sy, tx: tx, ty: ty,
         d: d, n: n, r: r, inA: inA, hit: dist < 20, tilt: t };
     }
-    var px = w * 0.5, py = h * 0.52;
-    var i1 = this.inAngle * DEG;
-    var t2 = Math.asin(clamp(Math.sin(i1) / this.ratio, -1, 1));
+    /* 光在水裡（下面），射出來進到空氣（上面）—— 課文就是這個方向。
+       離開法線，所以空氣那一側的角度比較大。 */
+    var px = w * 0.5, py = h * 0.44;
+    var i1 = clamp(this.inAngle, 0, 46) * DEG;
+    var t2 = Math.asin(clamp(Math.sin(i1) * this.ratio, -1, 1));
     return { kind: 'ray-water', px: px, py: py, inA: this.inAngle,
       outA: t2 / DEG, i1: i1, t2: t2 };
   };
@@ -1675,47 +1689,66 @@
 
   LightRay.prototype._drawWater = function (ctx, w, h, s) {
     var c = this.col, L = this.L;
-    var R = Math.min(w, h) * 0.42;
+    var R = Math.min(w, h) * 0.38;
 
     ctx.fillStyle = fade(c.navy, 0.22);
     ctx.fillRect(0, s.py, w, h - s.py);
     ctx.strokeStyle = fade(c.cyan, 0.8); ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(0, s.py); ctx.lineTo(w, s.py); ctx.stroke();
     label(ctx, L.air || '', 8, s.py - 14, fade(c.text, 0.6), 'left', 11);
-    label(ctx, L.water || '', 8, s.py + 16, fade(c.cyan, 0.8), 'left', 11);
+    label(ctx, L.water || '', 8, s.py + 16, fade(c.cyan, 0.85), 'left', 11);
 
-    dashedLine(ctx, s.px, s.py - R - 20, s.px, s.py + R, fade(c.dim, 0.8), [4, 4], 1.4);
-    label(ctx, L.normal || '法線', s.px + 22, s.py - R - 12, fade(c.dim, 0.95),
-      'left', 10);
+    dashedLine(ctx, s.px, s.py - R, s.px, s.py + R, fade(c.dim, 0.8), [4, 4], 1.4);
+    label(ctx, L.normal || '垂直線', s.px + 8, s.py - R - 6,
+      fade(c.dim, 0.95), 'left', 10);
 
-    var lx = s.px - R * Math.sin(s.i1), ly = s.py - R * Math.cos(s.i1);
+    /* 光在水裡，往上射出來。深度固定看斜度，所以拖的時候水面那一點不會跑。 */
+    var depth = R * Math.cos(s.i1);
+    var lx = s.px - R * Math.sin(s.i1), ly = s.py + depth;
     arrow(ctx, lx, ly, s.px, s.py, c.gold, 2.4);
 
     /* 如果不彎會走到哪裡。沒有這條線，彎了多少是看不出來的。 */
     dashedLine(ctx, s.px, s.py,
-      s.px + R * Math.sin(s.i1), s.py + R * Math.cos(s.i1),
+      s.px + R * Math.sin(s.i1), s.py - R * Math.cos(s.i1),
       fade(c.dim, 0.55), [5, 5], 1.4);
 
-    arrow(ctx, s.px, s.py,
-      s.px + R * Math.sin(s.t2), s.py + R * Math.cos(s.t2), c.cyan, 2.6);
+    /* 真正走的路：離開垂直線，彎得更開。 */
+    var ex = s.px + R * Math.sin(s.t2), ey = s.py - R * Math.cos(s.t2);
+    arrow(ctx, s.px, s.py, ex, ey, c.cyan, 2.6);
+    glowDot(ctx, ex, ey, 9, fade(c.cyan, 0.9), 10);
+    label(ctx, L.eye || '眼睛', clamp(ex, 42, w - 42), ey - 20,
+      fade(c.cyan, 0.95), 'center', 11);
+
+    /* 把眼睛看到的光往回延長到同樣的深度 —— 停的地方就是他以為的位置。
+       它和真的光源差了一段，那一段就是筷子看起來斷掉的量。 */
+    var ax = s.px - depth * Math.tan(s.t2);
+    dashedLine(ctx, s.px, s.py, ax, ly, fade(c.gold, 0.5), [3, 4], 1.4);
+    ctx.save();
+    ctx.strokeStyle = fade(c.gold, 0.85); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(ax, ly, 8, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    if (Math.abs(ax - lx) > 14) {
+      label(ctx, L.seemsWord || '看起來在這裡', clamp(ax, 54, w - 54), ly + 20,
+        fade(c.gold, 0.8), 'center', 10);
+    }
 
     ctx.save();                                   /* 角度弧 */
     ctx.strokeStyle = fade(c.gold, 0.8); ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(s.px, s.py, 34, -Math.PI / 2 - s.i1, -Math.PI / 2);
+    ctx.arc(s.px, s.py, 32, Math.PI / 2, Math.PI / 2 + s.i1);
     ctx.stroke();
     ctx.strokeStyle = fade(c.cyan, 0.8);
     ctx.beginPath();
-    ctx.arc(s.px, s.py, 34, Math.PI / 2 - s.t2, Math.PI / 2);
+    ctx.arc(s.px, s.py, 32, -Math.PI / 2 - s.t2, -Math.PI / 2);
     ctx.stroke();
     ctx.restore();
 
-    label(ctx, Math.round(s.inA) + '°', s.px - 46, s.py - 30, fade(c.gold, 0.95),
+    label(ctx, Math.round(s.inA) + '°', s.px - 40, s.py + 30, fade(c.gold, 0.95),
       'center', 12);
-    label(ctx, Math.round(s.outA) + '°', s.px + 40, s.py + 34, fade(c.cyan, 0.95),
+    label(ctx, Math.round(s.outA) + '°', s.px + 42, s.py - 28, fade(c.cyan, 0.95),
       'center', 12);
     glowDot(ctx, lx, ly, 11, c.gold, 18);
-    label(ctx, L.lamp || '拖我', clamp(lx, 42, w - 42), ly - 22,
+    label(ctx, L.lamp || '拖我', clamp(lx, 42, w - 42), ly + 22,
       fade(c.gold, 0.95), 'center', 11);
   };
 
