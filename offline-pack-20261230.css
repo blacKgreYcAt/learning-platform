@@ -1,0 +1,95 @@
+/* 離線資料包的區塊（2026-12-30）
+ *
+ * 類名一律 .op- 前綴，和 .hw- 一樣全域載入，不進 Shell.useStyles()。
+ * 只用 tokens 裡的變數，不寫死顏色 —— 深色底換了這裡也要跟著對。
+ */
+
+.op {
+  margin: 1.6rem 0 0;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+}
+
+.op-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .5rem;
+  margin-bottom: .7rem;
+}
+
+.op-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: .02em;
+}
+
+.op-head small { color: var(--dim); font-size: .8rem; }
+
+.op-line {
+  margin: 0 0 .55rem;
+  font-size: .92rem;
+  color: var(--text);
+}
+
+.op-bar {
+  height: 8px;
+  margin: 0 0 .7rem;
+  border-radius: 999px;
+  background: var(--bg-mid);
+  overflow: hidden;
+}
+
+.op-bar[hidden] { display: none; }
+
+.op-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: var(--good);
+  transition: width .18s linear;
+}
+
+.op-btn {
+  min-height: var(--tap-min);
+  padding: .55rem 1.1rem;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--ink-black);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.op-btn:disabled { opacity: .55; cursor: default; }
+.op-btn[hidden] { display: none; }
+
+.op-sub {
+  margin: .6rem 0 0;
+  font-size: .8rem;
+  line-height: 1.6;
+  color: var(--dim);
+}
+
+.op-del {
+  display: block;
+  margin-top: .6rem;
+  min-height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  font-size: .8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.op-del[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .op-fill { transition: none; }
+}

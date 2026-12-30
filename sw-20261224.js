@@ -19,8 +19,9 @@
  * 想要立刻生效就把下面的 CACHE 版本號往上加，舊快取會整個砍掉重來。
  */
 
-var CACHE = 'xueba-20261224-47';   /* ← 改版時把尾巴的數字加一 */
+var CACHE = 'xueba-20261224-48';   /* ← 改版時把尾巴的數字加一 */
 var PREFIX = 'xueba-';
+var PACK = 'offline-pack-';   /* 使用者自己下載的那一包，命名是 PACK + CACHE */
 
 /* 開機就會用到的東西，裝好的時候先全部抓下來。
  * 這份清單從 index.html 產生；漏掉的檔案不會壞掉，
@@ -66,6 +67,8 @@ var PRECACHE = [
   '/app/view-lesson-20261223.js',
   '/handwrite-20261224.js',
   '/handwrite-view-20261229.js',
+  '/offline-pack-manifest-20261230.js',
+  '/offline-pack-20261230.js',
   '/quest/data/science-5a-kang-20261229.js',
   '/quest/data/social-5a-kang-20261229.js',
   '/chain/chain-20261224.css',
@@ -120,6 +123,7 @@ var PRECACHE = [
   '/app/shell-20261223.css',
   '/handwrite-20261224.css',
   '/handwrite-view-20261229.css',
+  '/offline-pack-20261230.css',
   /* 2026-12-25 階段 4b：上面那十支已經合併成下面四份帶範圍的，
      index.html 不再載它們，所以也不用快取。來源檔還留在原處，
      是給 tools/scope-css-20261225.py 讀的。 */
@@ -216,6 +220,12 @@ self.addEventListener('activate', function (ev) {
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (k) {
         if (k !== CACHE && k.indexOf(PREFIX) === 0) return caches.delete(k);
+        /* 2026-12-30：使用者自己抓的離線資料包（offline-pack-20261230.js）
+           存在自己的快取裡，不跟著上面那行一起清。但是 caches.match() 會把
+           所有快取一起找，所以留著舊版的離線包會蓋過更新過的內容 ——
+           孩子讀到舊教材，畫面上不會有任何地方說。版本對不上就刪掉，
+           頁面會顯示「還沒下載」，請他重抓一次。 */
+        if (k.indexOf(PACK) === 0 && k !== PACK + CACHE) return caches.delete(k);
       }));
     }).then(function () {
       return self.clients.claim();

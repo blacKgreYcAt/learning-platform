@@ -194,6 +194,15 @@
     S.anytime.forEach(function (it) { box2.append(card(it, it.href, '')); });
     root.append(shelf2);
 
+    /* ── 離線資料包 ──
+       核心內容本來就在 service worker 的 PRECACHE 裡，裝好就能離線用。
+       這一塊是「額外那 7 MB」：八個 iframe 內嵌的舊 app 和心智圖的圖片。
+       沒載到模組（或瀏覽器不支援）就整塊不出現，不要留一個壞掉的按鈕。 */
+    if (window.OfflinePack) {
+      var op = window.OfflinePack.node();
+      if (op) root.append(op);
+    }
+
     /* ── 頁尾 ── */
     var foot = el('footer', 'foot');
     foot.innerHTML = '學霸星球 · 自己做給自己小孩用的。' +

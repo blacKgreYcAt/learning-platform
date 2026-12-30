@@ -46,6 +46,8 @@
      不用進 Shell.useStyles() 那一套。 -->
 <link rel="stylesheet" href="handwrite-20261224.css">
 <link rel="stylesheet" href="handwrite-view-20261229.css">
+<!-- 離線資料包的區塊。類名都是 .op- 前綴，同樣全域載入。 -->
+<link rel="stylesheet" href="offline-pack-20261230.css">
 <link rel="stylesheet" href="chain/chain-20261224.css">
   <link rel="stylesheet" href="order/order-20261225.css">
   <link rel="stylesheet" href="timeline/timeline-20261229.css">
@@ -119,6 +121,11 @@
      主程式和外掛都只定義 init 函式，真正啟動在 view-quest 裡（要等畫面進 DOM）。 -->
 <script src="handwrite-20261224.js"></script>
 <script src="handwrite-view-20261229.js"></script>
+
+<!-- 離線資料包：清單是 tools/gen-offline-pack-20261230.js 產生的，不要手改。
+     清單要排在模組前面。 -->
+<script src="offline-pack-manifest-20261230.js"></script>
+<script src="offline-pack-20261230.js"></script>
 <script src="quest/data/science-5a-kang-20261229.js"></script>
 <script src="quest/data/social-5a-kang-20261229.js"></script>
 <script src="chain/data/chain-social-5a-20261224.js"></script>
