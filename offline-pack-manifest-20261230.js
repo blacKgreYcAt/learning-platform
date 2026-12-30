@@ -14,7 +14,7 @@
 'use strict';
 
 window.OFFLINE_PACK = {
-  version: 'xueba-20261224-48',
+  version: 'xueba-20261224-49',
   bytes: 7564426,
   files: [
     '/assets/mascot-bingo-20261104.png',

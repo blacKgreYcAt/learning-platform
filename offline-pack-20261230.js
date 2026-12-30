@@ -51,8 +51,10 @@
     if (!('caches' in window)) {
       return Promise.resolve({ 狀態: 'unsupported', 有幾個: 0, 共幾個: p.files.length });
     }
-    return caches.open(cacheName()).then(function (c) {
-      return c.keys();
+    /* 先問有沒有，不要直接 open —— caches.open() 查不到就會「建一個空的」，
+       等於每個只是打開首頁、從來沒按下載的人，裝置上都多一個空快取。 */
+    return caches.has(cacheName()).then(function (yes) {
+      return yes ? caches.open(cacheName()).then(function (c) { return c.keys(); }) : [];
     }).then(function (keys) {
       var n = keys.length, total = p.files.length;
       return {
